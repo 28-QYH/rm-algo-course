@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>函数 · C++ 阶段 01 | RM 算法组入门教程</title>
+<style>
+/* ============ 基础 ============ */
+:root{
+  --paper:#F3EDE0;
+  --paper-hi:#FAF6EC;
+  --card:#FBF8F1;
+  --card-soft:#F6F0E3;
+  --ink:#1E2A38;
+  --ink-2:#3B4654;
+  --muted:#7B7568;
+  --faint:#A39B8B;
+  --line:#E2D8C5;
+  --line-2:#D3C6AD;
+  --rust:#AF5129;
+  --rust-deep:#8C3D1D;
+  --rust-tint:#F1DFD2;
+  --sage:#5C7160;
+  --sage-tint:#E7EDE4;
+  --gold:#B98B47;
+  --code:#17202B;
+  --code-2:#1D2833;
+  --code-fg:#E9E2D2;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","Georgia",serif;
+  --font-mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --shadow-sm:0 1px 2px rgba(30,42,56,.04),0 8px 24px -18px rgba(30,42,56,.35);
+  --shadow-lg:0 30px 70px -50px rgba(30,42,56,.55);
+  --radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:16.5px;
+  line-height:1.85;
+  background:
+    radial-gradient(1100px 620px at 82% -8%, rgba(255,252,244,.95), rgba(255,252,244,0) 62%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--rust);color:#FFF7EA}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+svg{display:block;max-width:100%}
+code{font-family:var(--font-mono)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:4px}
+.grain{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+
+/* ============ 侧边栏 ============ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:272px;z-index:50;
+  display:flex;flex-direction:column;gap:24px;
+  padding:30px 22px 26px;
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(250,246,237,.92), rgba(244,238,226,.9));
+  backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:42px;height:42px;flex:0 0 auto;border:1px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--font-serif);font-size:22px;font-style:italic;
+  background:var(--paper-hi);box-shadow:inset 0 0 0 3px var(--paper-hi),inset 0 0 0 4px var(--line);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.35}
+.brand-text b{font-size:14px;letter-spacing:.06em}
+.brand-text em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.side-progress{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 2px}
+.sp-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.sp-row b{font-family:var(--font-serif);font-size:19px;color:var(--ink);font-weight:600}
+.sp-bar{height:3px;background:var(--line);border-radius:99px;margin:10px 0 9px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;background:var(--rust);border-radius:99px;transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.sp-note{font-size:11.5px;color:var(--faint);line-height:1.5}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;margin:0 -8px;padding:0 8px}
+.nav-item{
+  display:grid;grid-template-columns:26px 1fr 18px;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:9px;color:var(--ink-2);font-size:13.5px;
+  border:1px solid transparent;transition:background .2s,border-color .2s,color .2s;
+}
+.nav-item:hover{background:rgba(255,253,246,.7);border-color:var(--line)}
+.nav-item .nav-num{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em}
+.nav-item .nav-flag{width:16px;height:16px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:9px;color:transparent}
+.nav-item.active{
+  background:var(--paper-hi);border-color:var(--line-2);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+}
+.nav-item.active .nav-num{color:var(--rust)}
+.nav-item.done .nav-flag{background:var(--sage);border-color:var(--sage);color:#F7FBF3}
+.nav-item.active .nav-flag{border-color:var(--ink-2)}
+.nav-item.done.active .nav-flag{border-color:var(--sage)}
+.nav-item.nav-final{margin-top:8px;border-top:1px dashed var(--line);border-radius:0 0 9px 9px;padding-top:13px}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.reset-btn{font-size:12px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
+.reset-btn:hover{color:var(--rust)}
+.side-foot p{font-size:10.5px;color:var(--faint);margin-top:6px;line-height:1.5}
+
+/* ============ 主区域 ============ */
+.main{margin-left:272px;min-height:100vh}
+.view{display:none}
+.view.active{display:block}
+.view-inner{max-width:900px;margin:0 auto;padding:58px 56px 100px;animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+.view-inner.wide{max-width:1100px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ============ 通用文字 ============ */
+.kicker{
+  display:flex;align-items:center;gap:10px;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--rust);font-weight:600;
+}
+.kicker::before{content:"";width:22px;height:1px;background:var(--rust);opacity:.7}
+.lead{font-size:18px;line-height:1.9;color:var(--ink-2)}
+.prose p{margin:14px 0;color:var(--ink-2)}
+.prose p:first-child{margin-top:0}
+.prose strong,.lead strong{color:var(--ink);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.rust{color:var(--rust)}
+.serif{font-family:var(--font-serif)}
+.prose code,.small-code{
+  font-size:.88em;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;
+  padding:1px 6px;color:var(--ink);white-space:nowrap;
+}
+.rule{border:0;border-top:1px solid var(--line);margin:40px 0}
+.sec-title{display:flex;align-items:baseline;gap:12px;margin:54px 0 18px}
+.sec-title .sec-idx{font-family:var(--font-serif);font-size:14px;color:var(--rust);letter-spacing:.06em}
+.sec-title h2{font-family:var(--font-serif);font-size:27px;font-weight:600;letter-spacing:.01em;line-height:1.4}
+.sec-sub{color:var(--muted);font-size:14.5px;margin:-6px 0 18px 27px}
+
+/* 提示条 */
+.note{
+  display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;
+  margin:24px 0;padding:17px 20px;
+  background:linear-gradient(90deg,#FBF5E8,#F8F1E1);
+  border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:8px;
+}
+.note .note-tag{font-size:10.5px;letter-spacing:.15em;font-weight:700;color:var(--rust);padding-top:4px;white-space:nowrap}
+.note p{font-size:14.5px;line-height:1.8;color:var(--ink-2);margin:0}
+.note.tip{border-left-color:var(--sage);background:linear-gradient(90deg,#F3F6EE,#EFF3E9)}
+.note.tip .note-tag{color:var(--sage)}
+.note.quiet{border-left-color:var(--line-2)}
+.note.quiet .note-tag{color:var(--muted)}
+.note code{font-size:.88em}
+
+/* ============ 按钮 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border:1px solid var(--line-2);border-radius:9px;
+  background:rgba(255,253,246,.65);font-size:14px;font-weight:500;color:var(--ink);
+  transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--ink-2);background:var(--paper-hi);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#F7F0E1}
+.btn.primary:hover{background:#2A3949;border-color:#2A3949}
+.btn.rust{background:var(--rust);border-color:var(--rust);color:#FFF7EA}
+.btn.rust:hover{background:var(--rust-deep);border-color:var(--rust-deep)}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+.btn .arr{font-family:var(--font-serif);transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* ============ 首页 ============ */
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:46px;align-items:center;padding:26px 0 30px;min-height:520px}
+.hero-copy h1{font-family:var(--font-serif);font-weight:600;line-height:1.14;margin:22px 0 0;letter-spacing:.01em}
+.hero-copy h1 .h1-main{display:block;font-size:clamp(54px,6vw,78px);letter-spacing:.02em}
+.hero-copy h1 .h1-sub{display:block;font-size:clamp(24px,2.6vw,33px);color:var(--rust);margin-top:14px;line-height:1.45}
+.hero-copy .lead{margin-top:22px;max-width:520px;font-size:16.5px}
+.hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.meta-chip{
+  font-size:11.5px;letter-spacing:.04em;color:var(--muted);
+  padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(251,248,241,.5);
+}
+.hero-art{position:relative}
+.plot-card{
+  position:relative;padding:24px 22px 16px;border:1px solid var(--line-2);border-radius:18px;
+  background:linear-gradient(180deg,var(--paper-hi),#F7F1E4);
+  box-shadow:var(--shadow-lg);
+  transform:rotate(.4deg);
+}
+.plot-card::before{
+  content:"";position:absolute;inset:7px;border:1px solid rgba(30,42,56,.07);border-radius:13px;pointer-events:none;
+}
+.plot-card svg{width:100%;height:auto}
+.plot-caption{font-family:var(--font-serif);font-size:13.5px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.04em}
+.plot-chip{
+  position:absolute;left:18px;bottom:52px;
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink);
+  background:var(--paper-hi);border:1px solid var(--line-2);border-radius:7px;
+  padding:6px 10px;box-shadow:var(--shadow-sm);
+}
+.curve{stroke-dasharray:620;stroke-dashoffset:620;animation:draw 1.8s .25s cubic-bezier(.3,.6,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.area{opacity:0;animation:fadein 1s 1.4s forwards}
+@keyframes fadein{to{opacity:1}}
+.hero-foot{margin-top:32px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:12px;letter-spacing:.04em}
+.hero-foot .dotline{display:flex;gap:18px;flex-wrap:wrap}
+
+/* 三个目标 */
+.goal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0 0}
+.goal{padding:24px 26px 26px 0;border-right:1px solid var(--line)}
+.goal:last-child{border-right:0;padding-right:0}
+.goal:nth-child(2){padding-left:26px}
+.goal:nth-child(3){padding-left:26px}
+.goal-idx{font-family:var(--font-serif);font-size:13px;color:var(--rust);letter-spacing:.08em}
+.goal h3{font-family:var(--font-serif);font-size:20px;font-weight:600;margin:8px 0 6px}
+.goal p{font-size:13.5px;line-height:1.75;color:var(--muted)}
+
+/* 学习地图 */
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:64px 0 22px}
+.section-head h2{font-family:var(--font-serif);font-size:32px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.section-head .head-note{font-size:12.5px;color:var(--faint);max-width:250px;text-align:right;line-height:1.7;padding-bottom:6px}
+.road-list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(251,248,241,.55);box-shadow:var(--shadow-sm)}
+.road-item{
+  display:grid;grid-template-columns:58px 1fr auto;gap:18px;align-items:center;
+  padding:19px 22px;border-bottom:1px solid var(--line);
+  transition:background .2s,transform .2s;position:relative;
+}
+.road-item:last-child{border-bottom:0}
+.road-item:hover{background:var(--paper-hi)}
+.road-item:hover .road-arrow{transform:translateX(3px);color:var(--rust)}
+.road-num{font-family:var(--font-serif);font-size:23px;color:var(--faint);line-height:1}
+.road-body h3{font-size:16.5px;font-weight:600;letter-spacing:.01em;display:flex;align-items:center;gap:9px}
+.road-body p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6}
+.road-tag{font-size:9.5px;font-weight:600;letter-spacing:.1em;color:var(--rust);border:1px solid var(--rust-tint);background:var(--rust-tint);border-radius:4px;padding:1px 6px;line-height:1.5}
+.road-side{display:flex;align-items:center;gap:16px}
+.road-time{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+.road-state{font-size:11px;color:var(--faint);min-width:56px;text-align:right}
+.road-arrow{font-family:var(--font-serif);color:var(--faint);transition:transform .2s,color .2s}
+.road-item.done .road-num,.road-item.done .road-state{color:var(--sage)}
+.road-item.done .road-num::after{content:" ✓";font-size:13px}
+.road-item.current{background:linear-gradient(90deg, rgba(175,81,41,.055), rgba(175,81,41,0) 55%)}
+.road-item.current .road-num{color:var(--rust)}
+.road-item.current .road-state{color:var(--rust);font-weight:600}
+.road-item.current .road-body h3::after{content:"建议从这里开始";font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--rust);border:1px solid rgba(175,81,41,.35);border-radius:4px;padding:1px 7px}
+
+/* 三日/五日安排 */
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.day-card{padding:18px 18px 20px;border:1px solid var(--line);border-radius:12px;background:rgba(251,248,241,.5)}
+.day-card .d-label{font-family:var(--font-serif);font-size:11.5px;letter-spacing:.12em;color:var(--rust);text-transform:uppercase}
+.day-card .d-title{font-size:14.5px;font-weight:600;margin-top:8px;line-height:1.5}
+.day-card p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.65}
+.howto{margin-top:56px;padding:26px 28px;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(135deg,#FBF7ED,#F5EEE0)}
+.howto h3{font-family:var(--font-serif);font-size:20px;margin-bottom:10px}
+.howto ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:how}
+.howto li{position:relative;padding-left:30px;font-size:14px;color:var(--ink-2);line-height:1.75;counter-increment:how}
+.howto li::before{content:counter(how,decimal-leading-zero);position:absolute;left:0;top:1px;font-family:var(--font-mono);font-size:10.5px;color:var(--rust);letter-spacing:.06em}
+.foot{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--faint);letter-spacing:.04em}
+
+/* ============ 关卡页头 ============ */
+.module-head{position:relative;padding:14px 0 6px}
+.ghost-num{
+  position:absolute;right:-6px;top:-28px;font-family:var(--font-serif);font-size:150px;line-height:1;
+  color:rgba(30,42,56,.05);user-select:none;pointer-events:none;letter-spacing:-.02em;
+}
+.module-head h1{font-family:var(--font-serif);font-size:clamp(38px,4.6vw,50px);font-weight:600;line-height:1.25;margin:16px 0 0;letter-spacing:.01em}
+.module-head .lead{margin-top:16px;max-width:660px}
+.module-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:11.5px;color:var(--faint);letter-spacing:.05em}
+.module-meta span{display:inline-flex;align-items:center;gap:7px}
+.module-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.module-head::after{content:"";display:block;border-bottom:1px solid var(--line);margin-top:26px}
+
+/* ============ 代码块 ============ */
+.codeblock{margin:22px 0;border-radius:12px;overflow:hidden;background:var(--code);border:1px solid #0D151D;box-shadow:0 24px 50px -38px rgba(12,20,28,.8)}
+.code-head{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--code-2);border-bottom:1px solid rgba(255,255,255,.06);
+}
+.code-mark{width:6px;height:6px;background:var(--rust);border-radius:1px;flex:0 0 auto}
+.code-file{font-family:var(--font-mono);font-size:11px;color:#94A2B0;letter-spacing:.03em}
+.copy-btn{margin-left:auto;font-size:10.5px;letter-spacing:.06em;color:#8A99A8;padding:3px 8px;border:1px solid rgba(255,255,255,.12);border-radius:5px;transition:.2s}
+.copy-btn:hover{color:#E9E2D2;border-color:rgba(255,255,255,.3)}
+.codeblock pre{margin:0;padding:18px 20px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.8;color:var(--code-fg);tab-size:4}
+.codeblock pre code{font-family:inherit;font-size:inherit;background:none;border:0;padding:0;white-space:pre;color:inherit}
+.tok-com{color:#71808F;font-style:italic}
+.tok-str{color:#A9C79F}
+.tok-pp{color:#C6A15E}
+.tok-type{color:#8FB9CE}
+.tok-kw{color:#E4B26E}
+.tok-num{color:#D8A69C}
+.tok-fn{color:#E8D9AC}
+.codeblock::-webkit-scrollbar,pre::-webkit-scrollbar{height:8px;width:8px}
+.codeblock pre::-webkit-scrollbar-thumb{background:#3A4754;border-radius:99px}
+.codeblock pre::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 检验题 ============ */
+.quiz{
+  margin:26px 0;padding:23px 25px 21px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);box-shadow:var(--shadow-sm);
+}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.quiz-label{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--rust);text-transform:uppercase}
+.quiz-state{font-size:10.5px;color:var(--faint);letter-spacing:.06em}
+.quiz.solved .quiz-state{color:var(--sage)}
+.quiz-q{font-size:15.5px;font-weight:600;line-height:1.75}
+.quiz-q code{font-size:.9em;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;padding:1px 5px}
+.options{display:grid;gap:8px;margin-top:15px}
+.opt{
+  display:block;width:100%;text-align:left;padding:11px 15px;
+  border:1px solid var(--line);border-radius:8px;background:#FCF9F2;
+  font-size:14px;line-height:1.7;color:var(--ink-2);
+  transition:border-color .16s,background .16s,transform .16s;
+}
+.opt:hover{border-color:var(--line-2);background:var(--paper-hi);transform:translateX(2px)}
+.opt code{font-size:.9em;background:#EFE6D4;border-radius:4px;padding:0 5px}
+.opt.correct{border-color:var(--sage);background:var(--sage-tint);color:var(--ink);font-weight:500}
+.opt.correct::after{content:" ✓";color:var(--sage);font-weight:700}
+.opt.wrong{border-color:#B4523F;background:#F5E1DA;animation:shake .34s}
+.opt.wrong::after{content:" ×";color:#B4523F;font-weight:700}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+.quiz-fb{margin-top:13px;font-size:13.5px;line-height:1.75;color:var(--muted);display:none}
+.quiz-fb.show{display:block;animation:rise .3s ease both}
+.quiz-fb .fb-ok{color:var(--sage);font-weight:600;margin-right:4px}
+.quiz-fb .fb-no{color:#B4523F;font-weight:600;margin-right:4px}
+.quiz.solved{background:linear-gradient(180deg,#FBF8F1,#F7F4EA)}
+.quiz.solved .opt:not(.correct){opacity:.55}
+.quiz.solved .opt{cursor:default;transform:none}
+
+/* ============ 实验台 ============ */
+.lab{
+  margin:28px 0;padding:24px 26px 26px;
+  border:1px solid var(--line-2);border-radius:17px;
+  background:
+    linear-gradient(rgba(255,253,247,.72),rgba(255,253,247,.72)),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(30,42,56,.035) 27px 28px),
+    linear-gradient(135deg,#F9F4E7,#F2EBDC);
+  box-shadow:var(--shadow-lg);
+}
+.lab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-tag{
+  font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--rust);
+  background:var(--rust-tint);border:1px solid rgba(175,81,41,.18);border-radius:4px;padding:3px 8px;
+}
+.lab-head h3{font-family:var(--font-serif);font-size:20px;font-weight:600;letter-spacing:.01em}
+.lab-sub{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.7}
+.lab-body{margin-top:20px}
+.lab-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.lab-log{margin-top:16px;border-top:1px dashed var(--line-2);padding-top:12px;display:flex;flex-direction:column;gap:6px;min-height:10px}
+.log-line{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);line-height:1.7;animation:rise .3s ease both}
+.log-line b{color:var(--rust);font-weight:600}
+.log-line .ok{color:var(--sage)}
+
+/* ============ 收尾 ============ */
+.complete-bar{
+  margin-top:58px;padding-top:26px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.complete-copy{display:flex;flex-direction:column;gap:2px}
+.complete-copy b{font-size:13.5px;letter-spacing:.02em}
+.complete-copy span{font-size:11.5px;color:var(--faint);line-height:1.6}
+.complete-bar.done .complete-copy b{color:var(--sage)}
+.complete-bar .btn{min-width:168px}
+
+/* ============ 手机顶栏 ============ */
+.mobile-top{display:none;position:fixed;top:0;left:0;right:0;z-index:60;height:56px;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(248,243,232,.94);backdrop-filter:blur(10px)}
+.mobile-top .m-mark{width:30px;height:30px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--font-serif);font-style:italic;font-size:16px}
+.mobile-top .m-title{font-size:12.5px;font-weight:600;letter-spacing:.05em}
+.mobile-top .menu-btn{margin-left:auto;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:9px;font-size:16px;line-height:1}
+.scrim{position:fixed;inset:0;background:rgba(24,32,42,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:45}
+.scrim.show{opacity:1;pointer-events:auto}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);
+  background:var(--ink);color:#F5ECDA;font-size:13px;letter-spacing:.02em;
+  padding:11px 20px;border-radius:9px;box-shadow:0 20px 40px -18px rgba(20,30,40,.7);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9998;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1120px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+  .sidebar.open{transform:none;box-shadow:20px 0 60px -30px rgba(20,30,40,.5)}
+  .main{margin-left:0;padding-top:56px}
+  .mobile-top{display:flex}
+  .view-inner{padding:42px 30px 84px}
+  .hero{min-height:0;padding-top:14px}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:440px;margin:0 auto;width:100%}
+  .goal-grid{grid-template-columns:1fr;border-bottom:0}
+  .goal{border-right:0;border-bottom:1px solid var(--line);padding:18px 0 20px!important}
+  .goal:last-child{border-bottom:0}
+  .days{grid-template-columns:1fr 1fr}
+  .section-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .section-head .head-note{text-align:left;max-width:none}
+}
+@media (max-width:680px){
+  body{font-size:15.5px}
+  .view-inner{padding:32px 20px 70px}
+  .hero-copy h1 .h1-main{font-size:52px}
+  .hero-copy h1 .h1-sub{font-size:23px}
+  .section-head h2{font-size:27px}
+  .road-item{grid-template-columns:40px 1fr;gap:12px;padding:16px 16px}
+  .road-side{grid-column:2;justify-content:flex-start;gap:14px;margin-top:-2px}
+  .road-num{font-size:18px}
+  .days{grid-template-columns:1fr}
+  .module-head h1{font-size:34px}
+  .ghost-num{font-size:95px;top:-10px;right:0}
+  .sec-title h2{font-size:22px}
+  .lead{font-size:16px}
+  .quiz{padding:18px 17px}
+  .lab{padding:18px 16px 20px}
+  .complete-bar{align-items:flex-start;flex-direction:column}
+  .complete-bar .btn{width:100%}
+  .codeblock pre{font-size:12px;padding:15px 15px}
+  .plot-chip{left:12px;bottom:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+
+/* ============ 内容组件（关卡内） ============ */
+.clean-list{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
+.clean-list li{position:relative;padding-left:24px;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+.clean-list li::before{content:"";position:absolute;left:3px;top:.72em;width:6px;height:6px;background:var(--rust);border-radius:1px;transform:rotate(45deg)}
+.clean-list b{color:var(--ink);font-weight:600}
+.note.warn{border-left-color:#A64430;background:linear-gradient(90deg,#F9EDE5,#F6E9DF)}
+.note.warn .note-tag{color:#A64430}
+.note p + p{margin-top:8px}
+.note .note-list{display:grid;gap:6px}
+.note .note-list p{padding-left:14px;position:relative}
+.note .note-list p::before{content:"·";position:absolute;left:0;color:var(--rust);font-weight:700}
+.mini-code{
+  margin:14px 0 4px;padding:14px 16px;background:var(--code);color:var(--code-fg);
+  border-radius:9px;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;
+  overflow-x:auto;white-space:pre;border:1px solid #0D151D;
+}
+.mini-code code{font-family:inherit;background:none;border:0;padding:0}
+.lab-hint{font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding-left:8px;padding-right:8px}
+.btn.ghost:hover{background:transparent;border-color:transparent;color:var(--rust);box-shadow:none;transform:none}
+.note code,.clean-list code,.prose code,.quiz-q code,.lab-sub code{white-space:nowrap}
+
+/* 函数解剖 */
+.anatomy{
+  display:grid;grid-template-columns:1.18fr .82fr;margin:20px 0;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line-2);box-shadow:var(--shadow-sm);background:var(--code);
+}
+.anatomy-code{
+  margin:0;padding:22px 22px 24px;color:var(--code-fg);font-family:var(--font-mono);
+  font-size:13.2px;line-height:2.05;overflow-x:auto;background:var(--code);white-space:pre;
+}
+.anatomy-code .tok-com{color:#71808F}
+.hot{
+  cursor:pointer;border-radius:4px;padding:1px 2px;margin:0 -1px;
+  border-bottom:1px dashed rgba(233,226,210,.32);transition:background .16s,border-color .16s;
+}
+.hot:hover{background:rgba(175,81,41,.3)}
+.hot.active{background:rgba(175,81,41,.42);border-bottom-color:#E3A17F;color:#FFF9EB}
+.anatomy-panel{padding:24px 22px;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ap-label{font-size:9.5px;letter-spacing:.18em;color:var(--rust);font-weight:700}
+.anatomy-panel h4{font-family:var(--font-serif);font-size:21px;font-weight:600}
+.anatomy-panel p{font-size:13px;color:var(--muted);line-height:1.8}
+.anatomy-panel .ap-hint{font-size:11px;color:var(--faint);margin-top:6px;border-top:1px dashed var(--line);padding-top:9px}
+@media(max-width:760px){
+  .anatomy{grid-template-columns:1fr}
+  .anatomy-panel{border-left:0;border-top:1px solid var(--line);min-height:150px}
+}
+
+/* M1 实验台 */
+.m1-stage{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center;
+  padding:18px 4px 6px;
+}
+.m1-inputs{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.arg{display:flex;align-items:center;gap:10px}
+.arg-label{font-family:var(--font-serif);font-style:italic;font-size:19px;color:var(--muted);min-width:16px}
+.stepper{
+  display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:9px;
+  background:var(--paper-hi);overflow:hidden;
+}
+.stepper button{width:30px;height:36px;display:grid;place-items:center;font-size:16px;color:var(--muted);transition:.15s}
+.stepper button:hover{background:var(--rust-tint);color:var(--rust)}
+.stepper input{
+  width:46px;height:36px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);
+  background:transparent;text-align:center;font-family:var(--font-mono);font-size:15px;color:var(--ink);
+  -moz-appearance:textfield;
+}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.m1-machine{
+  width:132px;height:132px;border-radius:23px;background:var(--ink);color:#F3E9D7;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  box-shadow:0 22px 40px -24px rgba(24,34,46,.75), inset 0 1px 0 rgba(255,255,255,.1);
+  position:relative;transition:transform .3s, box-shadow .3s;
+}
+.m1-machine::before{content:"";position:absolute;top:12px;width:22px;height:2px;background:var(--rust);border-radius:2px;opacity:.8}
+.m1-machine .m1-name{font-family:var(--font-serif);font-size:27px;font-style:italic;letter-spacing:.02em}
+.m1-machine .m1-sub{font-family:var(--font-mono);font-size:9.5px;color:#93A1AE;letter-spacing:.04em}
+.m1-machine.working{transform:scale(1.045);box-shadow:0 22px 46px -20px rgba(24,34,46,.85), inset 0 0 0 1px rgba(175,81,41,.7)}
+.m1-machine.working::before{animation:gear 1s linear infinite}
+@keyframes gear{0%,100%{opacity:.4}50%{opacity:1;width:36px}}
+.m1-output{display:flex;flex-direction:column;align-items:center;gap:2px;justify-self:end;min-width:96px}
+.m1-out-label{font-size:9px;letter-spacing:.2em;color:var(--faint)}
+.m1-output b{font-family:var(--font-serif);font-size:52px;line-height:1.15;color:var(--rust);font-weight:600}
+.m1-output b.pop{animation:pop .4s cubic-bezier(.2,.7,.3,1)}
+@keyframes pop{0%{transform:scale(.75);opacity:.2}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(max-width:720px){
+  .m1-stage{grid-template-columns:1fr auto;grid-template-areas:"inputs machine" "out out";gap:16px}
+  .m1-inputs{grid-area:inputs}
+  .m1-machine{grid-area:machine;width:110px;height:110px;border-radius:19px}
+  .m1-output{grid-area:out;flex-direction:row;justify-self:start;align-items:baseline;gap:10px;margin-top:2px}
+  .m1-output b{font-size:38px}
+}
+
+/* M2 frames */
+.frames{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:stretch}
+.frame{
+  border:1px solid var(--line-2);border-radius:12px;padding:13px 15px 14px;
+  background:#FCF9F2;min-height:156px;display:flex;flex-direction:column;
+}
+.frame.callee{background:#F6EBD9;border-style:dashed;transition:opacity .32s,transform .32s}
+.frame.callee.hidden{opacity:0;transform:translateY(10px) scale(.97);pointer-events:none}
+.frame-head{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.03em;color:var(--muted);
+  display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-bottom:9px;white-space:nowrap;
+}
+.frame-head .dot{width:6px;height:6px;border-radius:50%;background:var(--sage);flex:0 0 auto}
+.frame-head .rust-dot{background:var(--rust)}
+.var-row{display:flex;align-items:center;gap:10px;margin-top:17px}
+.var-box{
+  display:inline-flex;align-items:baseline;gap:8px;border:1px solid var(--line-2);border-radius:8px;
+  background:#fff;padding:6px 12px;font-family:var(--font-mono);font-size:12px;transition:.25s;
+}
+.var-box b{font-size:20px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.var-box .v-label{color:var(--muted)}
+.var-box.copy{border-color:rgba(175,81,41,.5);background:#FFF8EF}
+.var-box.pulse{animation:pop .35s ease}
+.var-note{font-size:9px;letter-spacing:.1em;color:var(--faint)}
+.copy-note{color:var(--rust)}
+.frame-foot{margin-top:auto;font-size:11px;color:var(--faint);line-height:1.6;padding-top:14px}
+.frame-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--rust);font-size:9px;letter-spacing:.11em}
+.frame-arrow i{font-style:normal;font-size:18px;animation:nudge 1.7s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media(max-width:720px){
+  .frames{grid-template-columns:1fr;gap:7px}
+  .frame-arrow{flex-direction:row;justify-content:flex-start;padding-left:10px;gap:7px}
+  .frame-arrow i{transform:rotate(90deg);animation:none}
+  .frame{min-height:0}
+}
+
+/* M3 返回值 */
+.return-demo{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:stretch}
+.trace-code{
+  background:var(--code);border-radius:12px;padding:14px 4px 14px 0;
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.95;color:#C3CBD4;
+  overflow-x:auto;border:1px solid #0D151D;
+}
+.cl{
+  display:flex;gap:14px;padding:2px 14px 2px 12px;border-left:2px solid transparent;
+  white-space:pre;transition:background .18s,color .18s,border-color .18s;
+}
+.cl .ln{width:15px;text-align:right;color:#5D6C7B;font-size:10.5px;flex:0 0 auto;user-select:none}
+.cl.active{background:rgba(175,81,41,.24);border-left-color:#D07A4F;color:#FFF3DD}
+.cl.active .ln{color:#D99A7B}
+.return-side{display:flex;flex-direction:column;gap:12px;justify-content:center;padding:6px 2px}
+.range-row{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.range-row b{font-size:17px;color:var(--rust);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.range-row input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;background:var(--line-2);border-radius:99px;outline:none}
+.range-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--rust);border:3px solid var(--paper-hi);box-shadow:0 0 0 1px var(--rust);cursor:grab}
+.return-out{display:flex;align-items:baseline;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#FCF9F2}
+.return-out .ro-label{font-size:9.5px;letter-spacing:.16em;color:var(--faint)}
+.return-out b{font-family:var(--font-serif);font-size:38px;line-height:1;color:var(--rust)}
+.return-out b.pop{animation:pop .35s ease}
+.return-trace{font-size:11.5px;line-height:1.75;color:var(--muted);font-family:var(--font-mono);border-left:2px solid var(--line);padding-left:10px}
+@media(max-width:760px){.return-demo{grid-template-columns:1fr}}
+
+.compile-box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px;margin:20px 0}
+.compile-head{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.compile-head::before{content:"";width:6px;height:6px;border-radius:1px;background:var(--rust)}
+.compile-box .mini-code{margin:10px 0 12px}
+[hidden]{display:none!important}
+.compile-error{
+  margin-top:12px;background:#2A1715;border:1px solid #5A2C25;border-radius:8px;
+  padding:12px 14px;font-family:var(--font-mono);font-size:11.5px;line-height:1.8;color:#F2B9A7;
+}
+.compile-error span{color:#B58D82;font-family:var(--font-sans);font-size:11.5px}
+.compile-error.ok{background:#18251D;border-color:#2F4937;color:#B7D3BC}
+.compile-error.ok span{color:#8FAF96}
+.void-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.void-card{border:1px solid var(--line);border-radius:11px;padding:15px 16px;background:#FCF9F2}
+.void-card .vc-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--rust);font-weight:600}
+.void-card h4{font-family:var(--font-serif);font-size:17px;margin:6px 0 4px;font-weight:600}
+.void-card p{font-size:12.5px;color:var(--muted);line-height:1.7}
+@media(max-width:680px){.void-grid{grid-template-columns:1fr}}
+
+/* M4 作用域 */
+.scope-demo{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;align-items:start}
+.scope-side{display:flex;flex-direction:column;gap:12px}
+.rooms{border:1px dashed var(--line-2);border-radius:11px;padding:12px;background:#FDFAF3;min-height:190px;position:relative}
+.room{border:1px dashed #CBBFA6;border-radius:9px;padding:30px 12px 12px;position:relative;background:rgba(255,253,247,.55);transition:opacity .3s,border-color .3s}
+.room .room-label{position:absolute;top:7px;left:12px;font-family:var(--font-mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em}
+.room.inner{margin-top:12px;margin-left:20px;border-color:#D8C9AE;min-height:92px}
+.room.inner.unborn{opacity:.32}
+.room.inner.closed{border-style:dotted;opacity:.55;background:transparent}
+.var-chip{
+  display:inline-flex;align-items:baseline;gap:7px;margin:2px 6px 2px 0;
+  border:1px solid var(--line-2);background:#fff;border-radius:7px;padding:4px 10px;
+  font-family:var(--font-mono);font-size:11px;transition:opacity .25s,transform .25s;
+}
+.var-chip b{font-size:14px;color:var(--ink)}
+.var-chip i{font-style:normal;color:var(--muted)}
+.var-chip.a{border-color:var(--sage);color:var(--sage)}
+.var-chip.b{border-color:#C98F6B;color:#A55C33}
+.var-chip.off{opacity:0;transform:translateY(4px);pointer-events:none}
+.chip-slot{height:30px;display:flex;align-items:center}
+.gone-mark{
+  position:absolute;right:10px;top:7px;font-size:9.5px;letter-spacing:.08em;color:#B4523F;
+  opacity:0;transition:opacity .3s;
+}
+.room.inner.closed .gone-mark{opacity:1}
+.scope-console{
+  background:var(--ink);color:#E9E2D2;border-radius:8px;padding:9px 12px;
+  font-family:var(--font-mono);font-size:11.5px;min-height:40px;line-height:1.6;
+  transition:background .25s;
+}
+.scope-console.error{background:#3B1F1B;color:#F0C9BE}
+.scope-msg{font-size:12.5px;color:var(--muted);line-height:1.75;min-height:44px}
+.step-dots{display:flex;gap:5px;margin-left:auto}
+.step-dot{width:5px;height:5px;border-radius:50%;background:var(--line-2);transition:.2s}
+.step-dot.on{background:var(--rust);transform:scale(1.25)}
+@media(max-width:760px){.scope-demo{grid-template-columns:1fr}.step-dots{display:none}}
+
+/* M5 构建 */
+.build-files{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file-card{border:1px solid var(--line);border-radius:10px;background:#FCF9F2;padding:12px 14px;transition:background .3s,border-color .3s}
+.file-card.full{grid-column:1/-1}
+.fc-head{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+.file-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.file-dot.def{background:var(--rust)}
+.file-dot.cppmain{background:var(--sage)}
+.fc-tag{margin-left:auto;font-size:9px;letter-spacing:.07em;color:var(--faint)}
+.fc-code{
+  margin:9px 0 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.8;color:var(--ink-2);
+  white-space:pre-wrap;overflow-x:auto;background:#F4EDDF;border-radius:6px;padding:9px 11px;transition:.3s;
+}
+.fc-note{font-size:10.5px;color:var(--faint);margin-top:8px;line-height:1.6}
+.file-card.removed{background:#F5E8E1;border-color:#D9B7A9}
+.file-card.removed .fc-code{color:#A08377;text-decoration:line-through;background:#EFE2DA}
+.build-toggle{display:flex;align-items:center;gap:16px;margin:15px 0;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch-track{width:34px;height:19px;border-radius:99px;background:var(--line-2);position:relative;transition:.25s;flex:0 0 auto}
+.switch-track i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .switch-track{background:var(--sage)}
+.switch input:checked + .switch-track i{transform:translateX(15px)}
+.pipeline{display:flex;align-items:center;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+.pnode{
+  flex:1;min-width:118px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  background:#FCF9F2;display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--muted);transition:.25s;
+}
+.pnode b{width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;font-weight:500;flex:0 0 auto}
+.pnode.active{border-color:var(--rust);color:var(--ink);background:var(--rust-tint)}
+.pnode.done{border-color:var(--sage);color:var(--sage);background:var(--sage-tint)}
+.pnode.done b{border-color:var(--sage);background:var(--sage);color:#fff}
+.pnode.fail{border-color:#B4523F;color:#A64430;background:#F5E1DA}
+.parrow{color:var(--faint);font-size:13px}
+.terminal{
+  margin-top:13px;background:var(--code);border-radius:10px;padding:13px 16px;min-height:100px;
+  font-family:var(--font-mono);font-size:11.5px;line-height:1.9;color:#C8D2DC;border:1px solid #0D151D;
+}
+.term-line{animation:rise .3s ease both}
+.term-line.ok{color:#A9C79F}
+.term-line.err{color:#E8A08D}
+.term-line.dim{color:#71808F}
+.term-line .hl{color:#E4B26E}
+@media(max-width:680px){.build-files{grid-template-columns:1fr}.file-card.full{grid-column:auto}.parrow{display:none}}
+
+/* M6 重载 */
+.overload-input{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.overload-input label{font-size:11px;letter-spacing:.1em;color:var(--faint)}
+.overload-input select,.overload-input input{
+  border:1px solid var(--line-2);border-radius:8px;background:var(--paper-hi);
+  padding:8px 10px;font-size:13px;font-family:var(--font-mono);
+}
+.overload-input select{color:var(--ink-2)}
+.overload-input input{width:130px}
+.machines{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.machine-card{
+  border:1px solid var(--line);border-radius:11px;background:#FCF9F2;padding:15px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.25s;text-align:center;
+}
+.mc-name{font-family:var(--font-serif);font-style:italic;font-size:20px;color:var(--ink)}
+.mc-params{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.mc-out{font-family:var(--font-mono);font-size:11px;color:var(--rust);height:17px;line-height:17px}
+.machine-card.active{border-color:var(--rust);background:#FFF7EC;box-shadow:0 10px 26px -18px rgba(140,61,29,.55);transform:translateY(-2px)}
+.machine-card.dim{opacity:.42}
+@media(max-width:680px){.machines{grid-template-columns:1fr}}
+
+/* M7 实战 */
+.task-card{margin:22px 0;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(135deg,#FBF6EA,#F6EFDF);overflow:hidden;box-shadow:var(--shadow-sm)}
+.task-head{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(255,253,247,.55)}
+.task-head span{font-size:9.5px;letter-spacing:.14em;color:var(--rust);font-weight:700}
+.task-head b{font-family:var(--font-serif);font-size:17px;font-weight:600}
+.task-body{padding:16px 20px;display:grid;gap:8px}
+.task-line{display:flex;gap:14px;align-items:baseline;font-size:13px;color:var(--ink-2)}
+.task-line .t-label{width:38px;flex:0 0 auto;font-size:9.5px;letter-spacing:.1em;color:var(--faint)}
+.task-line code{font-size:12px;background:#EFE6D4;border-radius:4px;padding:1px 6px}
+.task-sample{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.task-sample div{background:#FFFCF5;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.task-sample span{display:block;font-size:9px;letter-spacing:.1em;color:var(--faint);margin-bottom:3px}
+.task-sample code{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);white-space:nowrap;overflow-x:auto;display:block}
+@media(max-width:620px){.task-sample{grid-template-columns:1fr}}
+
+.duty-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.duty{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(251,248,241,.55);display:flex;gap:12px;align-items:baseline}
+.duty b{font-family:var(--font-mono);font-size:11.5px;color:var(--rust);white-space:nowrap;font-weight:600}
+.duty span{font-size:12.5px;color:var(--muted);line-height:1.65}
+@media(max-width:620px){.duty-grid{grid-template-columns:1fr}}
+
+.builder{margin:26px 0;border:1px solid var(--line-2);border-radius:16px;background:linear-gradient(180deg,#FCF8EF,#F7F1E3);box-shadow:var(--shadow-lg);padding:22px 22px 24px}
+.builder-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.builder-head h3{font-family:var(--font-serif);font-size:21px;font-weight:600;margin-top:8px}
+.builder-hint{font-size:11.5px;color:var(--faint);max-width:260px;line-height:1.7;text-align:right;padding-top:5px}
+.builder-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.dataset{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tool-label{font-size:9px;letter-spacing:.13em;color:var(--faint);text-transform:uppercase}
+.chip{font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);transition:.18s;background:transparent}
+.chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#F7F0E1}
+.input-strip{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#F4EDDF;border:1px solid var(--line);border-radius:8px;margin:4px 0 14px}
+.input-strip code{font-family:var(--font-mono);font-size:11.8px;letter-spacing:.05em;color:var(--ink);white-space:nowrap;overflow-x:auto;display:block}
+.fn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fn-card{border:1px solid var(--line);border-radius:11px;background:#FCF9F2;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.fn-card.pass{border-color:var(--sage);box-shadow:0 8px 24px -20px rgba(92,113,96,.6)}
+.fn-card.fail{border-color:#CE8F7B}
+.fn2-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);background:rgba(255,253,247,.6)}
+.fn2-head .fn-name{font-family:var(--font-mono);font-size:11px;color:var(--ink);font-weight:600}
+.fn2-head .fn-sign{font-family:var(--font-mono);font-size:9.5px;color:var(--faint);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-status{font-size:9px;letter-spacing:.08em;color:var(--faint);white-space:nowrap;flex:0 0 auto}
+.fn-status.pass{color:var(--sage)}
+.fn-status.fail{color:#B4523F}
+.fn-code{padding:10px 13px 11px;font-family:var(--font-mono);font-size:11.3px;line-height:2.05;color:var(--ink-2);overflow-x:auto;white-space:nowrap}
+.fl{white-space:pre}
+.fl.indent{padding-left:18px}
+.fl.indent2{padding-left:36px}
+.fl .kw{color:var(--rust-deep);font-weight:600}
+select.blank{
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background-color:#FFF7EA;border:1px dashed rgba(175,81,41,.55);border-radius:5px;
+  color:var(--rust);font-family:var(--font-mono);font-size:11px;
+  padding:1px 19px 1px 6px;line-height:1.5;vertical-align:1px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%23AF5129' fill='none' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 5px center;
+}
+select.blank:hover{border-style:solid;background-color:#FCEDDC}
+select.blank:focus{border-style:solid;outline:none;box-shadow:0 0 0 2px rgba(175,81,41,.16)}
+select.blank.filled{border-style:solid;background-color:#F8E9D7}
+select.blank.wide{padding-right:22px}
+.console{margin-top:16px;border-radius:11px;overflow:hidden;border:1px solid #0D151D;background:var(--code);box-shadow:0 20px 40px -34px rgba(12,20,28,.9)}
+.console-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--code-2);color:#94A2B0;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.06)}
+.score-pill{font-family:var(--font-mono);color:#E4B26E;border:1px solid rgba(228,178,110,.3);border-radius:99px;padding:2px 9px;font-size:9.5px;letter-spacing:.05em}
+.score-pill.pass{color:#A9C79F;border-color:rgba(169,199,159,.4)}
+.console-body{padding:13px 16px 11px;font-family:var(--font-mono);font-size:11.5px;line-height:1.95;color:#C8D2DC;min-height:116px}
+.c-line{display:flex;justify-content:space-between;gap:18px;animation:rise .25s ease both}
+.c-line .ok{color:#A9C79F}
+.c-line .bad{color:#E8A08D}
+.c-line.dim{color:#71808F}
+.c-line .cv{color:#E9E2D2}
+.console-hints{padding:0 16px 14px;font-size:11px;color:#B9AE9B;line-height:1.75}
+.console-hints p{margin:4px 0;padding-left:15px;position:relative}
+.console-hints p::before{content:"→";position:absolute;left:0;color:#D07A4F}
+.console-hints p.good::before{content:"✓";color:#A9C79F}
+@media(max-width:760px){.fn-grid{grid-template-columns:1fr}.builder{padding:16px 14px 18px}.builder-hint{text-align:left}}
+
+/* 参考解 */
+.solution{margin:22px 0;border:1px solid var(--line);border-radius:12px;background:rgba(251,248,241,.6)}
+.solution summary{
+  padding:15px 20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+}
+.solution summary::-webkit-details-marker{display:none}
+.solution summary::after{content:"展开 +";font-size:10px;letter-spacing:.08em;color:var(--rust);font-weight:500}
+.solution[open] summary::after{content:"收起 −"}
+.solution-body{padding:0 20px 20px}
+.solution-body .codeblock{margin-top:4px}
+.solution-body .sol-note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:10px}
+.solution-body .sol-note b{color:var(--ink-2)}
+
+/* 验收 / 证书 / 词表 */
+.accept-list{display:grid;gap:16px;margin:24px 0}
+.accept-card{border:1px solid var(--line-2);border-radius:14px;background:var(--card);box-shadow:var(--shadow-sm);padding:22px 24px}
+.accept-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.accept-num{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--rust)}
+.accept-status{font-size:10px;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.accept-status.pass{color:var(--sage);border-color:rgba(92,113,96,.4);background:var(--sage-tint)}
+.accept-card h3{font-family:var(--font-serif);font-size:20px;font-weight:600;line-height:1.55;margin:10px 0 6px}
+.accept-card > p{font-size:13.5px;color:var(--muted);line-height:1.8}
+.accept-card .quiz{margin:15px 0 0;box-shadow:none;background:#FCF9F2;padding:18px 18px 16px}
+.cert-gate{
+  margin:32px 0 14px;border:1px dashed var(--line-2);border-radius:12px;background:rgba(251,248,241,.55);
+  padding:20px 24px;display:flex;align-items:center;gap:16px;
+}
+.cert-gate .cg-icon{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;
+  font-family:var(--font-serif);font-style:italic;font-size:19px;color:var(--faint);flex:0 0 auto;
+}
+.cert-gate b{display:block;font-size:13.5px;margin-bottom:2px}
+.cert-gate span{font-size:12px;color:var(--muted);line-height:1.7}
+.cert-wrap{margin:30px 0}
+.cert{
+  position:relative;border:1px solid var(--line-2);border-radius:5px;padding:38px 40px 32px;
+  background:
+    radial-gradient(700px 300px at 85% -20%, rgba(255,252,244,.9), rgba(255,252,244,0) 60%),
+    linear-gradient(135deg,#FAF5E9,#F4EDDD);
+  box-shadow:0 30px 60px -45px rgba(30,42,56,.6);
+}
+.cert::before{content:"";position:absolute;inset:9px;border:1px solid rgba(30,42,56,.16);border-radius:2px;pointer-events:none}
+.cert::after{content:"";position:absolute;inset:13px;border:1px solid rgba(175,81,41,.22);border-radius:1px;pointer-events:none}
+.cert-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.cert-kicker{font-size:9px;letter-spacing:.24em;color:var(--muted)}
+.cert-seal{
+  width:54px;height:54px;border:1px solid var(--rust);border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-serif);font-style:italic;font-size:25px;color:var(--rust);
+  transform:rotate(-8deg);opacity:.85;box-shadow:inset 0 0 0 3px var(--paper-hi),inset 0 0 0 4px var(--rust-tint);
+}
+.cert-stage{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:var(--rust);margin-top:26px;position:relative;z-index:1}
+.cert h2{font-family:var(--font-serif);font-size:44px;font-weight:600;letter-spacing:.12em;margin:8px 0 4px;position:relative;z-index:1}
+.cert-line{font-size:13px;color:var(--muted);position:relative;z-index:1}
+.cert-rule{width:64px;height:2px;background:var(--rust);margin:24px 0 18px;position:relative;z-index:1}
+.cert-note{font-size:12.5px;color:var(--ink-2);line-height:1.9;max-width:430px;position:relative;z-index:1}
+.cert-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:36px;padding-top:16px;border-top:1px solid var(--line);position:relative;z-index:1}
+.cert-bottom span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.05em}
+.cert-bottom .cert-sign{font-family:var(--font-serif);font-size:12px;color:var(--ink-2);letter-spacing:.04em}
+.cert-actions{margin-top:14px;display:flex;justify-content:flex-end}
+@media(max-width:620px){.cert{padding:26px 22px 24px}.cert h2{font-size:32px}.cert-bottom{flex-direction:column;align-items:flex-start;gap:8px}.accept-card{padding:18px 16px}}
+.glossary{margin:16px 0 8px;border-top:1px solid var(--line)}
+.term-row{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.term-row dt{font-size:12.5px;font-weight:600;color:var(--ink)}
+.term-row dt code{font-family:var(--font-mono);font-size:11.5px}
+.term-row dd{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+@media(max-width:620px){.term-row{grid-template-columns:1fr;gap:3px;padding:10px 0}}
+.next-stage{
+  margin:30px 0 0;padding:22px 24px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(135deg,#F8F3E7,#F3ECDD);display:flex;gap:18px;align-items:flex-start;
+}
+.next-stage .ns-mark{font-family:var(--font-serif);font-style:italic;font-size:26px;color:var(--rust);line-height:1;padding-top:3px}
+.next-stage h3{font-family:var(--font-serif);font-size:17px;margin-bottom:5px}
+.next-stage p{font-size:12.5px;color:var(--muted);line-height:1.8}
+
+@media print{
+  body.certified{background:#fff}
+  body.certified .sidebar,body.certified .mobile-top,body.certified .scrim,body.certified .toast,
+  body.certified .grain,body.certified .cert-actions{display:none!important}
+  body.certified .main{margin:0;padding:0}
+  body.certified .view{display:none!important}
+  body.certified #view-final{display:block!important}
+  body.certified #view-final .view-inner{padding:0;max-width:none;animation:none!important}
+  body.certified #view-final .view-inner > :not(.cert-wrap){display:none!important}
+  body.certified .cert-wrap{display:block!important;margin:0}
+  body.certified .cert{box-shadow:none;border:1px solid #999}
+  body.certified .cert::before,body.certified .cert::after{border-color:#bbb}
+}
+</style>
+<meta name="description" content="函数：参数怎么进、返回值怎么出、变量活多久——先把 C++ 函数写到不心虚。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<meta name="keywords" content="函数,C++,RoboMaster,互动教程,实验台,自测,定义与调用,参数传值,返回值,局部变量作用域,声明与定义分开,重载,实战：十个数统计">
+<meta name="author" content="RM 算法组入门教程（非官方）">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#1E2A3A">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="RM 算法组入门教程">
+<meta property="og:title" content="函数 · C++ 阶段 01 | RM 算法组入门教程">
+<meta property="og:description" content="函数：参数怎么进、返回值怎么出、变量活多久——先把 C++ 函数写到不心虚。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<meta property="og:url" content="https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage1/index.html">
+<link rel="canonical" href="https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage1/index.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="函数 · C++ 阶段 01 | RM 算法组入门教程">
+<meta name="twitter:description" content="函数：参数怎么进、返回值怎么出、变量活多久——先把 C++ 函数写到不心虚。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"函数 · C++ 阶段 01","description":"函数：参数怎么进、返回值怎么出、变量活多久——先把 C++ 函数写到不心虚。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。","inLanguage":"zh-CN","isAccessibleForFree":true,"educationalLevel":"Beginner","provider":{"@type":"Organization","name":"RM 算法组入门教程（非官方）"},"url":"https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage1/index.html","isPartOf":{"@type":"Course","name":"RM 算法组入门教程","url":"https://rm-algo-course-ov0hj93ovcv.qoder.zone/"}}</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="mobile-top">
+  <span class="m-mark">ƒ</span>
+  <span class="m-title">阶段 1 · 函数</span>
+  <button class="menu-btn" id="menuToggle" aria-label="打开关卡目录" aria-expanded="false">☰</button>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#/home">
+    <span class="brand-mark">ƒ</span>
+    <span class="brand-text"><b>RM 算法组</b><em>阶段 1 · 函数</em></span>
+  </a>
+  <div class="side-progress">
+    <div class="sp-row"><span>学习进度</span><b id="progressPct">0%</b></div>
+    <div class="sp-bar"><i id="progressFill"></i></div>
+    <div class="sp-note" id="progressNote">还没开始，建议从关卡 01 走起</div>
+  </div>
+  <nav class="nav" aria-label="关卡导航">
+    <a class="nav-item" data-nav="m1" href="#/m1"><span class="nav-num">01</span><span class="nav-text">定义与调用</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m2" href="#/m2"><span class="nav-num">02</span><span class="nav-text">参数传值</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m3" href="#/m3"><span class="nav-num">03</span><span class="nav-text">返回值</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m4" href="#/m4"><span class="nav-num">04</span><span class="nav-text">局部变量作用域</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m5" href="#/m5"><span class="nav-num">05</span><span class="nav-text">声明与定义分开</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m6" href="#/m6"><span class="nav-num">06</span><span class="nav-text">重载</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m7" href="#/m7"><span class="nav-num">07</span><span class="nav-text">实战：十个数统计</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item nav-final" data-nav="final" href="#/final"><span class="nav-num">08</span><span class="nav-text">验收 · 通关</span><span class="nav-flag">✓</span></a>
+  </nav>
+  <div class="side-foot">
+    <button class="reset-btn" id="resetProgress">重置学习进度</button>
+    <p>进度只保存在本机浏览器，不会上传。</p>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- ==================== 首页 ==================== -->
+  <section class="view" id="view-home">
+    <div class="view-inner wide">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">RoboMaster · 算法组 · 学习计划 01</p>
+          <h1>
+            <span class="h1-main">函数</span>
+            <span class="h1-sub">把程序拆成能复用的积木</span>
+          </h1>
+          <p class="lead">这一页不试图讲完 C++，只把「函数」这一个东西讲到你能用、能拆、能查错。六个知识点，一个实战，三条验收——按顺序走，别跳关。</p>
+          <div class="hero-actions">
+            <a class="btn primary" id="homeStart" href="#/m1">从第一关开始 <span class="arr">→</span></a>
+            <a class="btn" href="#map">先看学习地图</a>
+          </div>
+          <div class="hero-meta">
+            <span class="meta-chip">阶段 1 · 建议 3–5 天</span>
+            <span class="meta-chip">7 关 + 验收</span>
+            <span class="meta-chip">进度自动保存</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="plot-card">
+            <svg viewBox="0 0 420 360">
+              <defs>
+                <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#AF5129" stop-opacity=".16"/>
+                  <stop offset="1" stop-color="#AF5129" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="#D9CDB7" stroke-width="1">
+                <line x1="54" y1="306" x2="384" y2="306"/>
+                <line x1="54" y1="306" x2="54" y2="42"/>
+              </g>
+              <g stroke="#E6DCCA" stroke-width="1" stroke-dasharray="2 7">
+                <line x1="54" y1="228" x2="384" y2="228"/>
+                <line x1="54" y1="150" x2="384" y2="150"/>
+                <line x1="54" y1="72" x2="384" y2="72"/>
+                <line x1="136" y1="42" x2="136" y2="306"/>
+                <line x1="218" y1="42" x2="218" y2="306"/>
+                <line x1="300" y1="42" x2="300" y2="306"/>
+              </g>
+              <path class="area" d="M54,285 C118,285 126,112 205,112 C278,112 300,212 384,150 L384,306 L54,306 Z" fill="url(#areaGrad)"/>
+              <path class="curve" d="M54,285 C118,285 126,112 205,112 C278,112 300,212 384,150" fill="none" stroke="#AF5129" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="205" cy="112" r="5.5" fill="#AF5129"/>
+              <circle cx="205" cy="112" r="12" fill="none" stroke="#AF5129" opacity=".28"/>
+              <text x="218" y="101" font-family="Georgia,serif" font-size="15" fill="#1E2A38" font-style="italic">ƒ(x)</text>
+              <text x="360" y="330" font-size="9.5" fill="#7B7568" letter-spacing="2.4">INPUT</text>
+              <text x="24" y="62" font-size="9.5" fill="#7B7568" letter-spacing="2.4" transform="rotate(-90 24 62)">OUTPUT</text>
+            </svg>
+            <p class="plot-caption">一个函数，就是一个确定的「输入 → 输出」。</p>
+            <div class="plot-chip">add(2, 3) → 5</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span>RoboMaster 算法组 · 阶段 1 / 函数</span>
+        <div class="dotline"><span>零基础可读</span><span>每关可动手</span><span>答对才解锁完成</span></div>
+      </div>
+
+      <div class="goal-grid">
+        <div class="goal">
+          <span class="goal-idx">01 / 会写</span>
+          <h3>定义 + 调用 + 返回</h3>
+          <p>给你任意一个小任务，能不查资料写出完整函数，并正确接住它的返回值。</p>
+        </div>
+        <div class="goal">
+          <span class="goal-idx">02 / 会懂</span>
+          <h3>理解「传值」</h3>
+          <p>能讲清楚为什么函数里改了参数，外面的变量却没有变，而不是靠背结论。</p>
+        </div>
+        <div class="goal">
+          <span class="goal-idx">03 / 会拆</span>
+          <h3>按职责拆函数</h3>
+          <p>拿到一段面条式 main，能拆成三个职责清楚的函数，逻辑不变、更好读。</p>
+        </div>
+      </div>
+
+      <div id="map" class="section-head">
+        <div>
+          <p class="kicker">Roadmap · 学习地图</p>
+          <h2>七关，一条主线</h2>
+        </div>
+        <p class="head-note">从语法长什么样，到工程里怎么组织，最后焊成一个完整程序。</p>
+      </div>
+
+      <div class="road-list" id="roadList">
+        <a class="road-item" data-road="m1" href="#/m1">
+          <span class="road-num">01</span>
+          <div class="road-body"><h3>定义与调用</h3><p>看懂函数头、函数体、调用表达式；分清形参和实参。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m2" href="#/m2">
+          <span class="road-num">02</span>
+          <div class="road-body"><h3>参数传值 <span class="road-tag">关键</span></h3><p>用一张「复印件」图，彻底理解为什么函数改不动外面。</p></div>
+          <div class="road-side"><span class="road-time">20 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m3" href="#/m3">
+          <span class="road-num">03</span>
+          <div class="road-body"><h3>返回值</h3><p>return 如何交值、如何提前结束；void 与缺失 return 的坑。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m4" href="#/m4">
+          <span class="road-num">04</span>
+          <div class="road-body"><h3>局部变量作用域</h3><p>变量活在哪对花括号里，为什么出了括号就「未定义」。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m5" href="#/m5">
+          <span class="road-num">05</span>
+          <div class="road-body"><h3>声明与定义分开</h3><p>头文件是菜单，.cpp 是后厨；编译器和链接器各自在干嘛。</p></div>
+          <div class="road-side"><span class="road-time">20 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m6" href="#/m6">
+          <span class="road-num">06</span>
+          <div class="road-body"><h3>重载</h3><p>同名函数不同参数，编译器如何在编译期选中一个。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m7" href="#/m7">
+          <span class="road-num">07</span>
+          <div class="road-body"><h3>实战：十个数统计 <span class="road-tag">动手</span></h3><p>读入 10 个整数，拆成 4 个函数，输出总和 / 平均 / 最大 / 最小。</p></div>
+          <div class="road-side"><span class="road-time">40 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="final" href="#/final">
+          <span class="road-num">08</span>
+          <div class="road-body"><h3>验收 · 通关</h3><p>三条标准逐条自证，全部通过后领取阶段 1 通关证书。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <p class="kicker">Pacing · 节奏</p>
+          <h2>如果按 3–5 天排</h2>
+        </div>
+        <p class="head-note">每天 40–60 分钟，比一次刷五小时更牢。</p>
+      </div>
+      <div class="days">
+        <div class="day-card">
+          <span class="d-label">Day 1</span>
+          <div class="d-title">关卡 01–02</div>
+          <p>语法与传值。先把「机器怎么造、怎么按」和「复印件」两件事吃透。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 2</span>
+          <div class="d-title">关卡 03–04</div>
+          <p>把函数的「进」和「出」搞清楚，顺带掌握变量寿命。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 3</span>
+          <div class="d-title">关卡 05–06</div>
+          <p>养成工程写法：声明与定义分家，看懂同名函数的重载。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 4–5</span>
+          <div class="d-title">关卡 07 + 验收</div>
+          <p>一次完整实战，一次自证。做完这里，函数才算真正过手。</p>
+        </div>
+      </div>
+
+      <div class="howto">
+        <h3>怎么用这一页</h3>
+        <ol>
+          <li>每关的结构是固定的：先讲人话 → 再看代码 → 上实验台 → 两道随堂检验。</li>
+          <li><strong>随堂检验答对后，本关的「完成」按钮才会亮</strong>；做错会给出解释，可以重试。</li>
+          <li>进度存在浏览器本地。关掉页面、明天再开，会接着上次的地方。</li>
+          <li>实战关的四个函数可以自由改填空，程序会按你选的写法真实模拟运行结果。</li>
+        </ol>
+      </div>
+
+      <div class="foot">
+        <span>RM 算法组 · 阶段 1「函数」学习页</span>
+        <span>本地单文件 · 无需联网</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 01 ==================== -->
+  <section class="view" id="view-m1">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">01</span>
+        <p class="kicker">阶段 1 · 关卡 01</p>
+        <h1>定义与调用</h1>
+        <p class="lead">函数不是一种新语法，而是给一段代码起名字的方式。名字起好了，你就能在别处用一句话把它叫过来干活。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先别急着背格式。想清楚一个画面：你有一台机器，名字叫 <code>add</code>。你把两个数塞进去，它吐出一个结果。这台机器就是函数。</p>
+        <p>把机器造出来，叫<strong>定义</strong>；按按钮使用它，叫<strong>调用</strong>。两件事都学会，函数才算真的会用。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>一台机器的五个零件</h2>
+      <p class="sec-sub">点一点代码里高亮的部分，看看每一块在负责什么。</p>
+
+      <div class="anatomy">
+        <pre class="anatomy-code">// 定义：造一台叫 add 的机器
+<span class="hot active" data-a="type">int</span> <span class="hot" data-a="name">add</span><span class="hot" data-a="params">(int a, int b)</span> {
+    <span class="hot" data-a="body">return a + b;</span>
+}
+
+int main() {
+    int r = <span class="hot" data-a="call">add(2, 3)</span>;   // 调用
+}</pre>
+        <aside class="anatomy-panel">
+          <span class="ap-label" id="anat-label">01 / 返回类型</span>
+          <h4 id="anat-title">返回类型</h4>
+          <p id="anat-desc">这台机器出什么货。<code>int</code> 表示返回一个整数；<code>void</code> 表示什么都不返回。</p>
+          <span class="ap-hint">试试点击代码里其他带下划线的部分</span>
+        </aside>
+      </div>
+
+      <div class="note">
+        <span class="note-tag">形参 vs 实参</span>
+        <p>定义里的 <code>a</code>、<code>b</code> 叫<strong>形参</strong>——只是两个占位名字，调用时才被赋值。调用时写进括号的 <code>2</code>、<code>3</code> 叫<strong>实参</strong>——真正送进去的数据。平时可以都叫「参数」，但看报错和考试题时要能分清。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>定义是造机器，调用是按按钮</h2>
+      <figure class="codeblock" data-code="m1-defcall" data-file="add.cpp"></figure>
+      <div class="prose">
+        <p>注意调用那一行：<code>int r = add(2, 3);</code> 里真正调用函数的是 <code>add(2, 3)</code>。<code>int r =</code> 只是在<strong>接住</strong>机器吐出来的货物。</p>
+        <p>调用只写函数名和实参，<strong>不要</strong>再写一遍返回类型。机器造好之后，按按钮不需要重新说明它是台什么机器。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>亲手调一次</h2>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>改输入，看结果怎么回来</h3></div>
+        <p class="lab-sub">改两个输入，按下调用，看值怎么进去、结果怎么出来。</p>
+        <div class="lab-body">
+          <div class="m1-stage">
+            <div class="m1-inputs">
+              <div class="arg">
+                <span class="arg-label">a</span>
+                <div class="stepper">
+                  <button data-step="m1-a" data-d="-1" aria-label="减小 a">−</button>
+                  <input id="m1-a" value="2" inputmode="numeric" aria-label="参数 a">
+                  <button data-step="m1-a" data-d="1" aria-label="增大 a">+</button>
+                </div>
+              </div>
+              <div class="arg">
+                <span class="arg-label">b</span>
+                <div class="stepper">
+                  <button data-step="m1-b" data-d="-1" aria-label="减小 b">−</button>
+                  <input id="m1-b" value="3" inputmode="numeric" aria-label="参数 b">
+                  <button data-step="m1-b" data-d="1" aria-label="增大 b">+</button>
+                </div>
+              </div>
+            </div>
+            <div class="m1-machine" id="m1-machine">
+              <span class="m1-name">add</span>
+              <span class="m1-sub">int a, int b</span>
+            </div>
+            <div class="m1-output">
+              <span class="m1-out-label">RETURN</span>
+              <b id="m1-out">?</b>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <button class="btn primary small" id="m1-run">调用 add(a, b)</button>
+            <span class="lab-hint">调用一次，函数里的 return 就把结果交回来</span>
+          </div>
+          <div class="lab-log" id="m1-log">
+            <div class="log-line">等待调用……</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>把话说死：三条规则</h2>
+      <ul class="clean-list">
+        <li><b>定义四件套</b>：返回类型、函数名、参数表、函数体，缺一不可。返回类型可以是 <code>void</code>，但那也是「类型」。</li>
+        <li><b>调用不带类型</b>：只写 <code>名字(实参)</code>，例如 <code>add(2, 3)</code>。</li>
+        <li><b>个数与类型要对上</b>：形参有两个 int，实参就得给两个能当 int 用的值，否则编译器直接拒绝。</li>
+      </ul>
+      <div class="note warn">
+        <span class="note-tag">常见错误</span>
+        <div>
+          <p><code>int r = int add(2, 3);</code> —— 调用时多写了返回类型。</p>
+          <p><code>add 2, 3</code> —— 括号不能省，函数名后面必须紧跟一对括号。</p>
+          <p><code>add(2)</code> —— 少给了一个实参，编译器会报「参数太少」。</p>
+        </div>
+      </div>
+      <div class="note quiet">
+        <span class="note-tag">顺带一提</span>
+        <p><code>main</code> 本身也是函数——只是它很特殊，由操作系统在程序启动时替你调用，所以程序从它开始执行。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">05</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m1q1" data-explain="调用只写函数名和实参。带返回类型、以分号收尾的是声明；带函数体的是定义。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">下面哪一行是合法的<strong>调用</strong>？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="这是声明：只有长相，没有函数体，也不是一次调用。">A. <code>int add(int a, int b);</code></button>
+          <button class="opt" data-ok="1">B. <code>add(2, 3);</code></button>
+          <button class="opt" data-ok="0" data-why="调用时在名字前写返回类型是语法错误。返回类型只出现在定义和声明里。">C. <code>int add(2, 3);</code></button>
+          <button class="opt" data-ok="0" data-why="实参是具体的值，不能在调用括号里再写一遍类型。">D. <code>add(int 2, int 3);</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m1q2" data-explain="实参 4、5 分别赋给形参 a、b，函数返回 9；<code>int x =</code> 接住这个返回值，于是输出 9。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">这段程序输出什么？</p>
+        <pre class="mini-code" data-code="m1q2"></pre>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 9</button>
+          <button class="opt" data-ok="0" data-why="45 是把 4 和 5 当成了字符串拼接；这里的 + 是整数加法。">B. 45</button>
+          <button class="opt" data-ok="0" data-why="定义、调用、返回都写得合法，不会编译失败。">C. 编译错误</button>
+          <button class="opt" data-ok="0" data-why="x 接住的是 add(4, 5) 的返回值，而不是其中一个实参。">D. 4</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m1">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m1" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 02 ==================== -->
+  <section class="view" id="view-m2">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">02</span>
+        <p class="kicker">阶段 1 · 关卡 02</p>
+        <h1>参数传值</h1>
+        <p class="lead">这是初学者最容易想错的一处：函数里把参数改了，外面为什么毫无反应？答案只有两个字：<strong>复印件</strong>。</p>
+        <div class="module-meta"><span>约 20 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="note" style="margin-top:28px">
+        <span class="note-tag">先记住</span>
+        <p>调用函数时，传进去的是实参的<strong>值</strong>。函数拿到一份复制品，之后怎么改，都与你的原件无关。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>一段会让你猜错的代码</h2>
+      <figure class="codeblock" data-code="m2-guess" data-file="pass_by_value.cpp"></figure>
+      <div class="prose">
+        <p>先自己说出答案，再往下看。很多人第一反应是 6，正确答案是 <strong>5</strong>。</p>
+        <p>函数里确实执行了 <code>n += 1</code>，但改的是函数手中那份「复印件」；main 里的 <code>x</code> 从头到尾没被碰过。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>用眼睛看一次「复印」</h2>
+      <p class="sec-sub">按顺序点四个按钮，盯着两边的变量。</p>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>原件与复印件</h3></div>
+        <p class="lab-sub">每一步都注意：变的是哪一边？</p>
+        <div class="lab-body">
+          <div class="frames">
+            <div class="frame">
+              <div class="frame-head"><span class="dot"></span>main() · 调用者</div>
+              <div class="var-row">
+                <div class="var-box" id="m2-x-box"><span class="v-label">x</span><b id="m2-x">5</b></div>
+                <span class="var-note">原件</span>
+              </div>
+              <div class="frame-foot">x 的值不会被函数改动</div>
+            </div>
+            <div class="frame-arrow"><span>调用</span><i>→</i></div>
+            <div class="frame callee hidden" id="m2-callee">
+              <div class="frame-head"><span class="dot rust-dot"></span>addOne(int n) · 被调用者</div>
+              <div class="var-row">
+                <div class="var-box copy" id="m2-n-box"><span class="v-label">n</span><b id="m2-n">5</b></div>
+                <span class="var-note copy-note">复印件</span>
+              </div>
+              <div class="frame-foot">n 是 x 的一份拷贝，只活在函数里</div>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <button class="btn primary small" id="m2-call">① 调用 addOne(x)</button>
+            <button class="btn small" id="m2-inc" disabled>② 在函数里 n += 1</button>
+            <button class="btn small" id="m2-ret" disabled>③ return 结束</button>
+            <button class="btn ghost small" id="m2-reset">重置</button>
+          </div>
+          <div class="lab-log" id="m2-log">
+            <div class="log-line">x = 5 已经就位，等一次调用。</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>为什么会这样？</h2>
+      <div class="prose">
+        <p>形参在函数<strong>被调用时</strong>才诞生，函数一结束就销毁。它和调用者的变量只是「值相同」，没有任何绑定关系。</p>
+        <p>你在函数里改 <code>n</code>，改的只是函数自己房间里的那份拷贝。函数结束，<code>n</code> 消失；main 的 <code>x</code> 甚至不知道刚才有人动过一份它的复印件。</p>
+      </div>
+      <div class="note tip">
+        <span class="note-tag">阶段预告</span>
+        <p>如果确实想通过函数修改外面的变量，需要<strong>指针或引用</strong>——那是阶段 3 的内容。现在先把传值规则吃透，别急着混在一起记。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>三个常见误解</h2>
+      <ul class="clean-list">
+        <li><b>「传参是把变量本身递进去」</b>——错，递进去的是值；变量本身还留在 main 里。</li>
+        <li><b>「函数里改了 n，外面 x 也会 +1」</b>——错，改的是复印件，原件不动。</li>
+        <li><b>「想让 x 变，在函数里改就行」</b>——正确做法是把结果<strong>接回来</strong>：<code>x = addOne(x);</code>（前提是 addOne 有返回值）。</li>
+      </ul>
+
+      <h2 class="sec-title"><span class="sec-idx">05</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m2q1" data-explain="函数里的 n 是 x 的拷贝。n = 100 只改拷贝，main 的 x 仍是 7，所以输出 7。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">这段程序输出什么？</p>
+        <pre class="mini-code" data-code="m2q1"></pre>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 7</button>
+          <button class="opt" data-ok="0" data-why="100 只写进了函数内的拷贝 n，外面看不到这个修改。">B. 100</button>
+          <button class="opt" data-ok="0" data-why="函数调用和赋值本身都合法，不会编译失败。">C. 编译错误</button>
+          <button class="opt" data-ok="0" data-why="x 没有被改动过，也不会和 100 相加。">D. 107</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m2q2" data-explain="传值意味着函数只拿到实参的副本。副本怎么改都与原件无关；想带回修改，要么用返回值，要么以后学指针 / 引用。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">为什么函数里改了形参，外面的变量却没变？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 形参是实参的复印件，改复印件不影响原件</button>
+          <button class="opt" data-ok="0" data-why="x 是普通变量，不是 const 常量；函数不能改它不是因为只读。">B. 因为外面的变量是常量，函数不能改</button>
+          <button class="opt" data-ok="0" data-why="return 决定函数交回什么值，与形参是否影响外面无关。">C. 因为函数没有写 return</button>
+          <button class="opt" data-ok="0" data-why="这正好相反：形参只在函数内部有作用域，外面本来就看不见它。">D. 因为形参的作用域在外层</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m2">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m2" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 03 ==================== -->
+  <section class="view" id="view-m3">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">03</span>
+        <p class="kicker">阶段 1 · 关卡 03</p>
+        <h1>返回值</h1>
+        <p class="lead">return 是函数唯一的出货口。它交出一件东西，同时立刻结束整台机器。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>返回类型决定了函数的出口能交什么货：<code>int</code> 交整数，<code>double</code> 交小数，<code>void</code> 则表示「只干活，不交货」。</p>
+        <p>把 <code>return</code> 理解成一次「交付 + 离场」：值交出去的同一瞬间，函数直接结束，后面的代码一行都不再执行。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>一次调用，只走一条 return</h2>
+      <figure class="codeblock" data-code="m3-sign" data-file="sign.cpp"></figure>
+      <div class="prose">
+        <p>这个函数里写了三条 <code>return</code>，但每次调用只会执行其中一条：一旦命中，函数当场结束。所以 <code>sign(-3)</code> 拿到 <code>-1</code>，后面两条 <code>return</code> 根本不会碰。</p>
+        <p>这也解释了「为什么 <code>return</code> 后面的代码永远不执行」——不是被跳过，而是函数已经离场了。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>跟着 return 走一次</h2>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>哪一条 return 会执行？</h3></div>
+        <p class="lab-sub">拖动滑块改变 x，代码里被执行的那一行会亮起。</p>
+        <div class="lab-body">
+          <div class="return-demo">
+            <div class="trace-code" id="m3-code">
+              <div class="cl"><span class="ln">1</span>int sign(int x) {</div>
+              <div class="cl" data-branch="pos"><span class="ln">2</span>    if (x &gt; 0) return 1;</div>
+              <div class="cl active" data-branch="neg"><span class="ln">3</span>    if (x &lt; 0) return -1;</div>
+              <div class="cl" data-branch="zero"><span class="ln">4</span>    return 0;</div>
+              <div class="cl"><span class="ln">5</span>}</div>
+            </div>
+            <div class="return-side">
+              <div class="range-row"><span>x =</span><input type="range" id="m3-x" min="-5" max="5" step="1" value="-3" aria-label="输入 x"><b id="m3-x-val">-3</b></div>
+              <div class="return-out"><span class="ro-label">RETURN</span><b id="m3-out">-1</b></div>
+              <p class="return-trace" id="m3-trace">x = -3 → x &gt; 0 不成立 → x &lt; 0 成立 → return -1</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>void：只干活，不交货</h2>
+      <div class="void-grid">
+        <div class="void-card">
+          <span class="vc-tag">int / double / ...</span>
+          <h4>有返回值</h4>
+          <p>调用后能得到一件货，可以赋给变量、参与计算，或者直接打印。</p>
+        </div>
+        <div class="void-card">
+          <span class="vc-tag">void</span>
+          <h4>无返回值</h4>
+          <p>只执行动作，不向外交货。可以写 <code>return;</code> 提前结束，但不能 <code>return 5;</code>。</p>
+        </div>
+      </div>
+      <div class="compile-box">
+        <div class="compile-head">void_problem.cpp</div>
+        <pre class="mini-code" data-code="m3-void"></pre>
+        <button class="btn small" id="m3-void-run">尝试编译</button>
+        <div class="compile-error" id="m3-void-error" hidden>error: void value not ignored as it ought to be<br><span>翻译：void 函数没有返回值，不能拿它给 int 赋值。</span></div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>最危险的坑：漏掉 return</h2>
+      <figure class="codeblock" data-code="m3-missing" data-file="my_abs.cpp"></figure>
+      <div class="note warn">
+        <span class="note-tag">未定义行为</span>
+        <div>
+          <p><code>myAbs(3)</code> 会走到函数末尾却没有交出值。标准 C++ 把这种情况定义为<strong>未定义行为</strong>：可能返回垃圾值，也可能「看起来正常」，换个编译器就变。</p>
+          <p>规则很简单：<strong>非 void 函数，所有可能走到的路径都必须有 return。</strong></p>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">05</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m3q1" data-explain="main 之外的函数如果走到结尾却没有 return，属于未定义行为：结果不可靠，不能假设它返回 0。编译器可能警告，但不保证拦下。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">一个返回 <code>int</code> 的函数，某条路径走到结尾却没有 <code>return</code>，会发生什么？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="只有 main 函数走到结尾时隐含返回 0，普通函数没有这个待遇。">A. 自动返回 0</button>
+          <button class="opt" data-ok="0" data-why="很多编译器只会给警告，不保证编译失败，所以不能靠它兜底。">B. 编译器一定报错，程序无法编译</button>
+          <button class="opt" data-ok="1">C. 行为未定义，结果不可靠</button>
+          <button class="opt" data-ok="0" data-why="不会自动返回某个局部变量；这条路没有值可交。">D. 返回函数里最后一个局部变量的值</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m3q2" data-explain="void 表示不交货，所以不能 return 一个值；只能写 return;（或不写）。编译器会直接拒绝 return 5;。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">在 <code>void</code> 函数里写 <code>return 5;</code> 会怎样？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="void 没有出口货物，不能交出 5。">A. 正常返回 5</button>
+          <button class="opt" data-ok="1">B. 编译错误：void 函数不能返回值</button>
+          <button class="opt" data-ok="0" data-why="不是丢弃的问题，这行代码本身就不合法，编译阶段就会被拒绝。">C. 5 被丢弃，函数继续执行</button>
+          <button class="opt" data-ok="0" data-why="这是编译期错误，不会拖到运行时才崩。">D. 运行时崩溃</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m3">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m3" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 04 ==================== -->
+  <section class="view" id="view-m4">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">04</span>
+        <p class="kicker">阶段 1 · 关卡 04</p>
+        <h1>局部变量作用域</h1>
+        <p class="lead">变量的生命有边界：离它最近的那对 <code>{ }</code>。边界一关，名字就消失——不是清零，是不存在。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>「作用域」听起来抽象，其实就一句话：<strong>这个名字能在哪些行被使用</strong>。函数里的局部变量，从它声明的那一行开始生效，到它所在的 <code>}</code> 结束。</p>
+        <p>注意结尾不是「值变成 0」，而是这个名字彻底不存在了。之后再用，编译器会直接说：我不认识它。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>花括号就是房间的墙</h2>
+      <figure class="codeblock" data-code="m4-scope" data-file="scope.cpp"></figure>
+      <div class="prose">
+        <p>代码里有两层花括号：外层是 <code>main</code> 的房间，内层是另一间小房间。变量 <code>a</code> 住在外间，变量 <code>b</code> 住在里间。</p>
+        <p>里间的人可以看见外间的 <code>a</code>；但外间的人看不见里间的 <code>b</code>。所以最后一行 <code>cout &lt;&lt; b;</code> 会编译失败。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>走一遍，看变量出生和消失</h2>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>变量的一生</h3></div>
+        <p class="lab-sub">点「下一步」，注意每个变量活在哪一层花括号里。</p>
+        <div class="lab-body">
+          <div class="scope-demo">
+            <div class="trace-code" id="m4-code">
+              <div class="cl"><span class="ln">1</span>int main() {</div>
+              <div class="cl"><span class="ln">2</span>    int a = 1;</div>
+              <div class="cl"><span class="ln">3</span>    {</div>
+              <div class="cl"><span class="ln">4</span>        int b = 2;</div>
+              <div class="cl"><span class="ln">5</span>        cout &lt;&lt; a + b;   // 3</div>
+              <div class="cl"><span class="ln">6</span>    }</div>
+              <div class="cl"><span class="ln">7</span>    cout &lt;&lt; a;       // 1</div>
+              <div class="cl"><span class="ln">8</span>    cout &lt;&lt; b;       // 报错</div>
+              <div class="cl"><span class="ln">9</span>}</div>
+            </div>
+            <div class="scope-side">
+              <div class="rooms">
+                <div class="room outer">
+                  <span class="room-label">main 的 { }</span>
+                  <div class="chip-slot"><div class="var-chip a off" id="m4-a"><i>a</i><b>1</b></div></div>
+                  <div class="room inner unborn" id="m4-inner">
+                    <span class="room-label">内层 { }</span>
+                    <span class="gone-mark">b 已销毁</span>
+                    <div class="chip-slot"><div class="var-chip b off" id="m4-b"><i>b</i><b>2</b></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="scope-console" id="m4-console">等待执行……</div>
+              <p class="scope-msg" id="m4-msg">点「下一步」开始逐行执行。</p>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <button class="btn small" id="m4-prev" disabled>上一步</button>
+            <button class="btn primary small" id="m4-next">下一步</button>
+            <button class="btn ghost small" id="m4-restart">重新演示</button>
+            <div class="step-dots" id="m4-dots"></div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>规则与报错翻译</h2>
+      <ul class="clean-list">
+        <li><b>局部变量</b>：函数里、花括号里声明的变量，只在这个范围的内部有效。</li>
+        <li><b>作用域起点</b>：从声明那一行开始；<b>终点</b>：离它最近的 <code>}</code>。</li>
+        <li><b>形参也算局部变量</b>：它只在函数体内活着，函数结束就销毁。</li>
+        <li><b>两个函数可以有同名变量</b>：它们住在不同房间，互不干扰。</li>
+        <li><b>内层可以遮蔽外层</b>：在内层声明同名变量会暂时挡住所外的，但可读性差，不推荐。</li>
+      </ul>
+      <div class="note">
+        <span class="note-tag">报错翻译</span>
+        <p><code>'b' was not declared in this scope</code> → 「当前作用域里没有叫 b 的东西」。遇到它，先检查变量是不是在更内层的花括号里声明、却在外面使用，或者拼写错了。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m4q1" data-explain="b 声明在里层 { } 中，作用域到那个 } 为止。外层的 cout 在作用域之外使用 b，编译失败。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">这段程序会怎样？</p>
+        <pre class="mini-code" data-code="m4q1"></pre>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="b 出了里层花括号就销毁了，外层的 cout 读不到它。">A. 输出 2</button>
+          <button class="opt" data-ok="0" data-why="这里的问题不是 a，而是 b 不在作用域里。">B. 输出 1</button>
+          <button class="opt" data-ok="1">C. 编译错误：b 不在当前作用域</button>
+          <button class="opt" data-ok="0" data-why="变量离开作用域不是变成 0，而是名字不存在。">D. 输出 0</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m4q2" data-explain="局部变量的生命在离开它所在的那对花括号时结束；函数形参则在函数体结束时销毁。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">变量 <code>b</code> 在哪一刻消失？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="那是整个程序结束，b 早就不存在了。">A. 程序结束时</button>
+          <button class="opt" data-ok="1">B. 离开 b 所在的那对 <code>}</code> 时</button>
+          <button class="opt" data-ok="0" data-why="return 会结束函数，但变量销毁的规则由作用域决定，不由 return 决定。">C. 执行到 return 时</button>
+          <button class="opt" data-ok="0" data-why="局部变量不会永生，它的寿命被花括号限制。">D. 永远不会消失</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m4">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m4" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 05 ==================== -->
+  <section class="view" id="view-m5">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">05</span>
+        <p class="kicker">阶段 1 · 关卡 05</p>
+        <h1>声明与定义分开</h1>
+        <p class="lead">真实项目里，函数的「长相」和「做法」经常写在两个文件里。想看懂别人的工程，必须知道谁在什么时候用到谁。</p>
+        <div class="module-meta"><span>约 20 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先记住一对比喻：<strong>头文件是菜单，<code>.cpp</code> 是后厨。</strong>菜单上写着「本店有这道菜」（声明），后厨真的会做（定义）。顾客点菜（调用）时只需要看菜单；但最后能不能端上来，得靠后厨。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>声明和定义，差在哪</h2>
+      <div class="void-grid">
+        <div class="void-card">
+          <span class="vc-tag">声明 · Declaration</span>
+          <h4>只报长相</h4>
+          <p>名字、参数、返回类型，后面直接分号收尾，没有函数体。通常放在 <code>.h</code> 头文件里。</p>
+        </div>
+        <div class="void-card">
+          <span class="vc-tag">定义 · Definition</span>
+          <h4>真正干活</h4>
+          <p>完整的函数体，写出了每一步怎么做。通常放在 <code>.cpp</code> 源文件里。</p>
+        </div>
+      </div>
+      <figure class="codeblock" data-code="m5-decl" data-file="math_utils.h / math_utils.cpp"></figure>
+      <div class="prose">
+        <p>注意看：声明和定义的前半段长得一模一样，区别是声明以分号收尾，定义有一对大括号。同一个函数可以在多处声明，但整个项目里只能有一份定义。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>把「构建」跑一遍</h2>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>菜单有，后厨有没有？</h3></div>
+        <p class="lab-sub">三个文件摆在下面。试试关掉 math_utils.cpp 里的实现，再构建一次。</p>
+        <div class="lab-body">
+          <div class="build-files">
+            <div class="file-card">
+              <div class="fc-head"><span class="file-dot"></span>math_utils.h <span class="fc-tag">声明 · 菜单</span></div>
+              <pre class="fc-code">int add(int a, int b);</pre>
+            </div>
+            <div class="file-card" id="m5-cpp-card">
+              <div class="fc-head"><span class="file-dot def"></span>math_utils.cpp <span class="fc-tag">定义 · 后厨</span></div>
+              <pre class="fc-code" id="m5-cpp-code">#include "math_utils.h"
+
+int add(int a, int b) {
+    return a + b;
+}</pre>
+              <p class="fc-note" id="m5-cpp-note">后厨里真的做了这道菜。</p>
+            </div>
+            <div class="file-card full">
+              <div class="fc-head"><span class="file-dot cppmain"></span>main.cpp <span class="fc-tag">使用 · 点菜</span></div>
+              <pre class="fc-code">#include &lt;iostream&gt;
+#include "math_utils.h"
+using namespace std;
+
+int main() {
+    cout &lt;&lt; add(2, 3);
+    return 0;
+}</pre>
+            </div>
+          </div>
+          <div class="build-toggle">
+            <label class="switch">
+              <input type="checkbox" id="m5-impl" checked>
+              <span class="switch-track"><i></i></span>
+              <span>math_utils.cpp 里保留实现</span>
+            </label>
+            <span class="lab-hint">关掉它，模拟「菜单有、后厨没做」</span>
+          </div>
+          <div class="pipeline">
+            <div class="pnode" id="m5-p1"><b>1</b><span>编译 main.cpp</span></div>
+            <span class="parrow">→</span>
+            <div class="pnode" id="m5-p2"><b>2</b><span>链接实现</span></div>
+            <span class="parrow">→</span>
+            <div class="pnode" id="m5-p3"><b>3</b><span>运行</span></div>
+          </div>
+          <div class="lab-controls">
+            <button class="btn primary small" id="m5-build">编译 + 链接 + 运行</button>
+            <span class="lab-hint">编译看语法，链接找实现</span>
+          </div>
+          <div class="terminal" id="m5-terminal">
+            <div class="term-line dim">等待构建……</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>编译器 vs 链接器</h2>
+      <div class="prose">
+        <p>编译 <code>main.cpp</code> 时，编译器读到 <code>#include "math_utils.h"</code>，相当于把声明抄到了文件开头。它看到 <code>add</code> 的长相，就先放行——至于实现在哪里，不归它管。</p>
+        <p>链接器负责把每个 <code>.cpp</code> 编译出的结果拼在一起，并且把「调用」和「实现」接上。如果找到声明却找不到定义，链接器就报 <code>undefined reference</code>。</p>
+      </div>
+      <ul class="clean-list">
+        <li><b>编译阶段</b>：检查语法、类型、有没有声明。声明对得上，就通过。</li>
+        <li><b>链接阶段</b>：找每个被调用函数的定义。找不到就失败，程序根本不会生成。</li>
+        <li><b>头文件</b>：放声明，给需要调用的人看；<b>源文件</b>：放定义，真正实现。</li>
+        <li><b>参数要一致</b>：声明和定义的返回类型、参数表必须完全对上，否则是另一个函数，链接照样失败。</li>
+      </ul>
+      <div class="note">
+        <span class="note-tag">报错翻译</span>
+        <div class="note-list">
+          <p><code>undefined reference to 'add(int, int)'</code> → 链接器找不到实现：菜单有，后厨没做。</p>
+          <p><code>'add' was not declared in this scope</code> → 没包含声明：编译器根本不认识这个名字。</p>
+          <p><code>redefinition of 'add'</code> → 同一份定义出现了两次，常见于把定义写进了头文件。</p>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m5q1" data-explain="声明放在头文件里，只写长相，以分号结尾；定义放在 .cpp 里，带函数体。这样调用方 include 头文件即可。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">函数 <code>add</code> 的<strong>声明</strong>应该放在哪里？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 头文件 <code>.h</code> 里，写成 <code>int add(int a, int b);</code></button>
+          <button class="opt" data-ok="0" data-why="声明是给其他文件看的，藏在 main 里面别人用不到。">B. 只能放在 main 函数的内部</button>
+          <button class="opt" data-ok="0" data-why="声明可以写在 .cpp 里，但别的文件看不到，等于白写；约定放到头文件，供所有需要的文件包含。">C. 放在任意 .cpp 的末尾，函数名下面</button>
+          <button class="opt" data-ok="0" data-why="头文件里写完整函数体容易造成重复定义；声明只需报长相。">D. 头文件里写完整函数体</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m5q2" data-explain="编译 main.cpp 时只需要声明就能通过；到了链接阶段，链接器发现找不到 add 的实现，才报 undefined reference。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">头文件里有声明，但 <code>.cpp</code> 里忘了写实现。问题会在什么时候暴露？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="编译 main.cpp 时看到声明就放行，不会在这一步发现实现缺失。">A. 编译 main.cpp 时</button>
+          <button class="opt" data-ok="1">B. 链接阶段：undefined reference</button>
+          <button class="opt" data-ok="0" data-why="程序根本链接不出来，不会拖到运行时。">C. 程序运行时崩溃</button>
+          <button class="opt" data-ok="0" data-why="链接器会检查被调用的函数是否有实现，不可能毫无提示。">D. 不会有任何问题</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m5">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m5" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 06 ==================== -->
+  <section class="view" id="view-m6">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">06</span>
+        <p class="kicker">阶段 1 · 关卡 06</p>
+        <h1>重载</h1>
+        <p class="lead">同一个名字，几套参数表。编译器在你调用时，按实参的类型和个数挑一台机器——这就是重载。看到别人的代码里有多个同名函数，不必慌。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先想一个自然语言里的例子：你说「打印」，打印一张纸、打印一个数字、打印一句话，动作都叫打印，但处理的对象不同。C++ 允许你用同一个函数名做类似的事，只要<strong>参数表不一样</strong>。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>三个 print，一个名字</h2>
+      <figure class="codeblock" data-code="m6-overload" data-file="overload.cpp"></figure>
+      <div class="prose">
+        <p>三个函数都叫 <code>print</code>，但参数类型不同。调用 <code>print(3)</code> 时，编译器看到实参是 <code>int</code>，就选 <code>print(int)</code>；<code>print(3.14)</code> 选 <code>print(double)</code>；<code>print("hi")</code> 选字符串版本。</p>
+        <p>这个选择发生在<strong>编译期</strong>，不增加运行时开销；你写下的调用长什么样，编译后的目标代码就固定调用哪个版本。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>看编译器怎么选</h2>
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>路由到哪一台？</h3></div>
+        <p class="lab-sub">选实参类型，按调用，看编译器选中了哪个版本。</p>
+        <div class="lab-body">
+          <div class="overload-input">
+            <label for="m6-type">实参类型</label>
+            <select id="m6-type">
+              <option value="int">int · 整数</option>
+              <option value="double">double · 小数</option>
+              <option value="string">文字 · 字符串</option>
+            </select>
+            <input id="m6-value" value="3" aria-label="实参值">
+            <button class="btn primary small" id="m6-run">调用 print(...)</button>
+          </div>
+          <div class="machines">
+            <div class="machine-card" data-machine="int"><span class="mc-name">print</span><span class="mc-params">(int x)</span><span class="mc-out"></span></div>
+            <div class="machine-card" data-machine="double"><span class="mc-name">print</span><span class="mc-params">(double x)</span><span class="mc-out"></span></div>
+            <div class="machine-card" data-machine="string"><span class="mc-name">print</span><span class="mc-params">(const char* s)</span><span class="mc-out"></span></div>
+          </div>
+          <div class="lab-log" id="m6-log">
+            <div class="log-line">等待调用……</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>合法的重载，长什么样</h2>
+      <ul class="clean-list">
+        <li><b>必要条件</b>：函数名相同，<strong>参数列表不同</strong>——个数、类型、顺序，任意一项不同即可。</li>
+        <li><b>返回类型不同不算</b>：只有返回值不同，编译器无法根据调用区分，属于非法重载。</li>
+        <li><b>常见例子</b>：<code>std::max(a, b)</code>、<code>std::abs(x)</code> 都有多个版本，传什么类型就用哪个版本。</li>
+        <li><b>看到同名别慌</b>：先看参数列表，再看你传进去的实参类型，基本就能判断会调用哪一个。</li>
+      </ul>
+      <div class="compile-box">
+        <div class="compile-head">illegal_overload.cpp</div>
+        <pre class="mini-code" data-code="m6-illegal"></pre>
+        <button class="btn small" id="m6-illegal-run">尝试编译</button>
+        <div class="compile-error" id="m6-illegal-error" hidden>error: functions that differ only in their return type cannot be overloaded<br><span>翻译：只有返回类型不同，不构成重载。</span></div>
+      </div>
+      <div class="note tip">
+        <span class="note-tag">边界提醒</span>
+        <p>实参类型和所有版本都不完全匹配时，编译器可能尝试隐式转换再选一个，结果不一定直观。初学阶段：<strong>保证实参类型和某个版本的参数类型完全对上</strong>，最稳。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m6q1" data-explain="合法重载要求参数列表不同。void f(int) 与 void f(double) 参数类型不同，可以共存；返回类型不同（如 int f(int) 与 double f(int)）不算重载。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">下面哪一组是<strong>合法重载</strong>？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="只有返回类型不同，参数表完全一样，不构成重载。">A. <code>int f(int x);</code> 与 <code>double f(int x);</code></button>
+          <button class="opt" data-ok="1">B. <code>void f(int x);</code> 与 <code>void f(double x);</code></button>
+          <button class="opt" data-ok="0" data-why="参数表相同，仍然只看返回类型，非法。">C. <code>void f(int x);</code> 与 <code>int f(int x);</code></button>
+          <button class="opt" data-ok="0" data-why="两个函数完全一样，是重复定义，不是重载。">D. <code>void f();</code> 与 <code>void f();</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m6q2" data-explain="2.5 是 double 字面量，精确匹配 print(double)，所以调用小数版本。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">已有 <code>print(int)</code>、<code>print(double)</code>、<code>print(const char*)</code> 三个版本，调用 <code>print(2.5)</code> 会选哪个？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="2.5 带小数，不是 int；隐式转 int 会丢精度，而且有精确匹配时编译器不会这么选。">A. <code>print(int)</code></button>
+          <button class="opt" data-ok="1">B. <code>print(double)</code></button>
+          <button class="opt" data-ok="0" data-why="2.5 不是字符串字面量，不能匹配 const char*。">C. <code>print(const char*)</code></button>
+          <button class="opt" data-ok="0" data-why="有一个精确匹配的版本，不会陷入“无法选择”。">D. 编译错误，三个都匹配</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m6">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m6" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 07 ==================== -->
+  <section class="view" id="view-m7">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">07</span>
+        <p class="kicker">阶段 1 · 关卡 07 · 实战</p>
+        <h1>十个数统计</h1>
+        <p class="lead">现在把前面六关焊在一起。任务本身不复杂，但它逼你完整走一遍：读入 → 拆职责 → 写函数 → 调用 → 输出。</p>
+        <div class="module-meta"><span>约 40 分钟</span><span>4 个函数</span><span>1 个实战台</span></div>
+      </header>
+
+      <div class="task-card">
+        <div class="task-head"><span>任务</span><b>读入 10 个整数，输出四行</b></div>
+        <div class="task-body">
+          <div class="task-line"><span class="t-label">输入</span><code>10 个整数</code></div>
+          <div class="task-line"><span class="t-label">输出</span><code>总和 · 平均值 · 最大值 · 最小值</code>（按这个顺序各一行）</div>
+          <div class="task-sample">
+            <div><span>示例输入</span><code>3 1 4 1 5 9 2 6 5 3</code></div>
+            <div><span>示例输出</span><code>39 / 3.9 / 9 / 1</code></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p><strong>硬性要求：拆成 4 个函数，main 只负责读入和调用。</strong>计算不许留在 main 里——这不是为了好看，是为了让你练习「把一件事交给一个名字」。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>先想分工，再写代码</h2>
+      <div class="duty-grid">
+        <div class="duty"><b>sum</b><span>只做求和。一个累加器，从 0 出发，把每个数加进来。</span></div>
+        <div class="duty"><b>average</b><span>只做平均值。直接复用 sum 的结果，不要再写一遍循环。</span></div>
+        <div class="duty"><b>maxOf</b><span>只做最大值。用 a[0] 当第一任擂主，后面逐个挑战。</span></div>
+        <div class="duty"><b>minOf</b><span>只做最小值。和 maxOf 对称，只是挑战条件反过来。</span></div>
+      </div>
+      <div class="note tip">
+        <span class="note-tag">拆分三问</span>
+        <p>判断拆得好不好，就问：<strong>能起一个准确的名字吗？它是不是只做一件事？输入和输出清楚吗？</strong>三个都答「是」，这个拆分基本就对了。</p>
+      </div>
+
+      <figure class="codeblock" data-code="m7-signatures" data-file="任务给定的函数签名"></figure>
+
+      <div class="note">
+        <span class="note-tag">先照抄</span>
+        <p>看不懂 <code>const int* a</code> 完全正常——这是阶段 3（指针）和阶段 5 的内容，现在先照抄。把它当成一句承诺：<strong>把一组 int 交给函数用，但函数不许改动它们</strong>。<code>n</code> 表示这组数有几个；函数不知道数组有多长，所以必须由调用者告诉它。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>把四个函数装起来</h2>
+      <div class="builder">
+        <div class="builder-head">
+          <div><span class="lab-tag">Lab · 实战台</span><h3>填空，然后真实地跑一次</h3></div>
+          <span class="builder-hint">7 个空全部选对，程序才会输出正确结果。可以故意选错，看看会发生什么。</span>
+        </div>
+        <div class="builder-toolbar">
+          <div class="dataset">
+            <span class="tool-label">测试数据</span>
+            <button class="chip active" data-preset="mixed">混合</button>
+            <button class="chip" data-preset="negative">全负数</button>
+            <button class="chip" data-preset="same">全相同</button>
+            <button class="chip" data-preset="random">随机</button>
+          </div>
+          <button class="btn primary small" id="m7-run">运行程序</button>
+        </div>
+        <div class="input-strip"><span class="tool-label">输入</span><code id="m7-input">3 1 4 1 5 9 2 6 5 3</code></div>
+
+        <div class="fn-grid">
+          <div class="fn-card" data-fncard="sum">
+            <div class="fn2-head"><span class="fn-name">sum</span><span class="fn-sign">const int* a, int n</span><span class="fn-status" data-status="sum">未运行</span></div>
+            <div class="fn-code">
+              <div class="fl"><span class="kw">int</span> sum(<span class="kw">const int</span>* a, <span class="kw">int</span> n) {</div>
+              <div class="fl indent"><span class="kw">int</span> total = <select class="blank" data-build="sumInit" aria-label="sum 初始值"><option value="">?</option><option value="a[0]">a[0]</option><option value="0">0</option></select>;</div>
+              <div class="fl indent"><span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {</div>
+              <div class="fl indent2">total <select class="blank" data-build="sumOp" aria-label="sum 累加方式"><option value="">?</option><option value="=">=</option><option value="+=">+=</option></select> a[i];</div>
+              <div class="fl indent">}</div>
+              <div class="fl indent"><span class="kw">return</span> total;</div>
+              <div class="fl">}</div>
+            </div>
+          </div>
+
+          <div class="fn-card" data-fncard="avg">
+            <div class="fn2-head"><span class="fn-name">average</span><span class="fn-sign">const int* a, int n</span><span class="fn-status" data-status="avg">未运行</span></div>
+            <div class="fn-code">
+              <div class="fl"><span class="kw">double</span> average(<span class="kw">const int</span>* a, <span class="kw">int</span> n) {</div>
+              <div class="fl indent"><span class="kw">return</span> <select class="blank wide" data-build="avgExpr" aria-label="average 的表达式"><option value="">选择表达式</option><option value="int">sum(a, n) / n</option><option value="cast">(double)sum(a, n) / n</option></select>;</div>
+              <div class="fl">}</div>
+            </div>
+          </div>
+
+          <div class="fn-card" data-fncard="max">
+            <div class="fn2-head"><span class="fn-name">maxOf</span><span class="fn-sign">const int* a, int n</span><span class="fn-status" data-status="max">未运行</span></div>
+            <div class="fn-code">
+              <div class="fl"><span class="kw">int</span> maxOf(<span class="kw">const int</span>* a, <span class="kw">int</span> n) {</div>
+              <div class="fl indent"><span class="kw">int</span> best = <select class="blank" data-build="maxInit" aria-label="max 初始值"><option value="">?</option><option value="0">0</option><option value="a[0]">a[0]</option></select>;</div>
+              <div class="fl indent"><span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt; n; i++) {</div>
+              <div class="fl indent2"><span class="kw">if</span> (a[i] <select class="blank" data-build="maxCmp" aria-label="max 比较方式"><option value="">?</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option></select> best) best = a[i];</div>
+              <div class="fl indent">}</div>
+              <div class="fl indent"><span class="kw">return</span> best;</div>
+              <div class="fl">}</div>
+            </div>
+          </div>
+
+          <div class="fn-card" data-fncard="min">
+            <div class="fn2-head"><span class="fn-name">minOf</span><span class="fn-sign">const int* a, int n</span><span class="fn-status" data-status="min">未运行</span></div>
+            <div class="fn-code">
+              <div class="fl"><span class="kw">int</span> minOf(<span class="kw">const int</span>* a, <span class="kw">int</span> n) {</div>
+              <div class="fl indent"><span class="kw">int</span> best = <select class="blank" data-build="minInit" aria-label="min 初始值"><option value="">?</option><option value="0">0</option><option value="a[0]">a[0]</option></select>;</div>
+              <div class="fl indent"><span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt; n; i++) {</div>
+              <div class="fl indent2"><span class="kw">if</span> (a[i] <select class="blank" data-build="minCmp" aria-label="min 比较方式"><option value="">?</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option></select> best) best = a[i];</div>
+              <div class="fl indent">}</div>
+              <div class="fl indent"><span class="kw">return</span> best;</div>
+              <div class="fl">}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="console">
+          <div class="console-head"><span>程序输出</span><span class="score-pill" id="m7-score">0 / 4</span></div>
+          <div class="console-body" id="m7-console">
+            <div class="c-line dim">等待运行……</div>
+          </div>
+          <div class="console-hints" id="m7-hints"></div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>main 只做场务</h2>
+      <figure class="codeblock" data-code="m7-main" data-file="main.cpp"></figure>
+      <div class="prose">
+        <p>main 不计算、不比较、不找最值，只做三件事：<strong>读入、调用、按顺序输出</strong>。计算全部交给四个函数——这就是「职责分离」。</p>
+        <p>传 <code>a</code> 时，实际传的是数组第一个元素的地址（这里先当黑盒，阶段 3 会拆开讲）；<code>10</code> 是元素个数。四条输出顺序固定：总和、平均、最大、最小。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">04</span>完整参考解</h2>
+      <details class="solution">
+        <summary>先自己写，再展开对照</summary>
+        <div class="solution-body">
+          <figure class="codeblock" data-code="m7-ref" data-file="ten_numbers.cpp"></figure>
+          <p class="sol-note"><b>几个刻意设计：</b>average 直接调用 sum，练习函数复用；max / min 从 <code>a[0]</code> 起步，才能兼容全负数；求和从 0 起步且循环从 i=0 开始，才不会重复计算第一个数；<code>n</code> 作为参数而不是写死 10，函数才能复用到 8 个数、100 个数。</p>
+        </div>
+      </details>
+
+      <h2 class="sec-title"><span class="sec-idx">05</span>四个必须绕开的坑</h2>
+      <ul class="clean-list">
+        <li><b>平均值写成整数除法</b>：<code>sum(a, n) / n</code> 两边都是 int，小数在相除时就被砍掉了。要把其中一个转成 <code>double</code> 再除。</li>
+        <li><b>最值从 0 起步</b>：如果数据全是负数，0 会一直赢，最大值永远是 0。用 <code>a[0]</code> 当第一任擂主。</li>
+        <li><b>求和重复计算</b>：<code>total = a[0]</code> 起步，循环如果又从 <code>i = 0</code> 开始，第一个数会被加两次。求和用 0 起步最稳。</li>
+        <li><b>函数里写死 10</b>：函数不知道数组多长，必须看参数 <code>n</code>；写死 10 就失去了复用性。</li>
+      </ul>
+
+      <h2 class="sec-title"><span class="sec-idx">06</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m7q1" data-explain="两个 int 相除会先做整数除法，小数部分当场丢掉，再转成 double 已经晚了。正确写法是把其中一个操作数先转成 double：<code>(double)sum(a, n) / n</code>。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">函数返回类型是 <code>double</code>，那么 <code>return sum(a, n) / n;</code> 有什么问题？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="返回类型是 double，不会挽救已经发生的整数除法。">A. 没问题，double 函数会自动把结果变小数</button>
+          <button class="opt" data-ok="1">B. 两个 int 先做整数除法，小数已经丢了</button>
+          <button class="opt" data-ok="0" data-why="改成 10.0 只是碰巧对 10 个数有效；n 是参数，应该把 sum 或 n 转成 double。">C. 应该改成 sum(a, n) / 10.0 才最稳妥</button>
+          <button class="opt" data-ok="0" data-why="n 是元素个数，正常情况不是 0，可以做除数。">D. n 不能做除数，必须用常数</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m7q2" data-explain="拆分的标准是按职责，不是按行数。四个函数各做一件事，main 只负责串联，名字能准确表达意图，这就是好拆分。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">下面哪种拆分最符合本关要求？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 四个函数各做一件事，main 只读入和调用</button>
+          <button class="opt" data-ok="0" data-why="全写在 main 里能跑，但违背了拆分要求，也无法复用。">B. 全部写在 main 里，代码更短</button>
+          <button class="opt" data-ok="0" data-why="函数负责计算更纯粹；把打印塞进每个函数会让职责混杂、难以复用。">C. 每个函数里顺便把结果打印出来</button>
+          <button class="opt" data-ok="0" data-why="按行拆不是按职责拆，会制造大量无意义的碎片函数。">D. 拆成 10 个函数，每两行一个</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m7">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">实战台 4/4 通过 + 两道检验答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m7" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 验收 ==================== -->
+  <section class="view" id="view-final">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">08</span>
+        <p class="kicker">阶段 1 · 验收</p>
+        <h1>三条标准，逐条自证</h1>
+        <p class="lead">这一关没有新知识，只有三张自证题。三条都过、且前面七关完成，就能领阶段 1 的通关证书。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>3 条验收</span><span>通关证书</span></div>
+      </header>
+
+      <div class="accept-list">
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 01</span><span class="accept-status" id="accept-status-1">待检验</span></div>
+          <h3>不查资料，能写出「定义 + 调用 + 返回值」的完整函数</h3>
+          <p>不是背语法，而是给你一个明确任务时，能补齐所有分支、保证每条路径都有返回。</p>
+          <div class="quiz" data-quiz="fq1" data-explain="a &gt; b 时返回 a；否则答案就是 b，所以要补 <code>return b;</code>。非 void 函数必须保证所有路径都有返回值。">
+            <div class="quiz-head"><span class="quiz-label">自证 01</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q">补哪一行，<code>max2</code> 才能在所有情况下正确返回较大值？</p>
+            <pre class="mini-code" data-code="fq1"></pre>
+            <div class="options">
+              <button class="opt" data-ok="0" data-why="返回 0 会让负数比较出错，而且没有表达「较大值」的含义。">A. <code>return 0;</code></button>
+              <button class="opt" data-ok="1">B. <code>return b;</code></button>
+              <button class="opt" data-ok="0" data-why="a 不大于 b 时，a 是较小值，返回它就错了。">C. <code>return a;</code></button>
+              <button class="opt" data-ok="0" data-why="只写 b; 不是返回语句，函数仍然缺少 return。">D. <code>b;</code></button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 02</span><span class="accept-status" id="accept-status-2">待检验</span></div>
+          <h3>能解释「为什么函数里改了参数，外面的值没变」</h3>
+          <p>不看笔记，用自己的话说出「复印件」这个机制，而不是背一句结论。</p>
+          <div class="quiz" data-quiz="fq2" data-explain="传参传递的是值的副本。函数里改形参，只是改副本；原件还在调用者那里，完全不受影响。">
+            <div class="quiz-head"><span class="quiz-label">自证 02</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q">下面哪句话准确解释了传值？</p>
+            <div class="options">
+              <button class="opt" data-ok="1">A. 形参是实参的复印件，改复印件不影响原件</button>
+              <button class="opt" data-ok="0" data-why="普通参数不是只读的；函数里可以改形参，只是改不到外面。">B. 函数里的参数是只读的，所以改不了</button>
+              <button class="opt" data-ok="0" data-why="函数执行时外面的变量只是等待，并不是被暂停保护了。">C. 函数执行时，外面的变量被暂时冻结了</button>
+              <button class="opt" data-ok="0" data-why="实参和形参的值相同，但它们是两个独立的变量，并非同一个。">D. 形参和实参是同一个变量，只是名字不同</button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 03</span><span class="accept-status" id="accept-status-3">待检验</span></div>
+          <h3>能把一段 50 行的 main 拆成 3 个函数，逻辑不变</h3>
+          <p>关键不是按行数切，而是按职责切：读入、计算、输出各归一处，main 只做串联。</p>
+          <div class="quiz" data-quiz="fq3" data-explain="按职责拆成 readData / computeScore / printResult，每个函数名字清楚、只做一件事，main 负责串联——这才是可维护的拆法，而不是按行数机械切割。">
+            <div class="quiz-head"><span class="quiz-label">自证 03</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q">一段 50 行的 main：读入数据、按规则计算得分、格式化输出。最合理的拆法是？</p>
+            <div class="options">
+              <button class="opt" data-ok="1">A. 拆成 readData / computeScore / printResult 三个函数，main 串联</button>
+              <button class="opt" data-ok="0" data-why="能跑，但没有解决可读性和复用问题，违背拆分的初衷。">B. 全部留在 main，行数多就多，反正能运行</button>
+              <button class="opt" data-ok="0" data-why="按行数切会制造大量无意义的小函数，职责仍然混乱。">C. 每两行拆一个函数，函数越多越好</button>
+              <button class="opt" data-ok="0" data-why="拆成 50 个函数只是把复杂度搬了家，并没有按职责组织。">D. 拆成 50 个函数，一行一个</button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-gate" id="certGate">
+        <span class="cg-icon">ƒ</span>
+        <div>
+          <b>通关证书尚未解锁</b>
+          <span id="certGateText">完成全部 7 关，并答对上面 3 条验收后解锁。</span>
+        </div>
+      </div>
+
+      <div class="cert-wrap" id="certWrap" hidden>
+        <div class="cert" id="certificate">
+          <div class="cert-top">
+            <span class="cert-kicker">ROBOMASTER · ALGORITHM TEAM</span>
+            <span class="cert-seal">ƒ</span>
+          </div>
+          <p class="cert-stage">STAGE 01 · FUNCTIONS</p>
+          <h2>通关证书</h2>
+          <p class="cert-line">完成阶段 1 的全部学习、实战与验收</p>
+          <div class="cert-rule"></div>
+          <p class="cert-note">已掌握：定义与调用 · 参数传值 · 返回值 · 局部变量作用域 · 声明与定义分开 · 重载 · 按职责拆分函数。</p>
+          <div class="cert-bottom">
+            <span id="certDate">—</span>
+            <span class="cert-sign">把程序拆成积木的能力，已归档。</span>
+          </div>
+        </div>
+        <div class="cert-actions"><button class="btn small" id="printCert">打印 / 保存为 PDF</button></div>
+      </div>
+
+      <div class="complete-bar" data-module="final">
+        <div class="complete-copy">
+          <b>通关条件</b>
+          <span class="complete-note">7 关全部完成 + 3 条验收全部答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="final" disabled>领取通关证书</button>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">Σ</span>一页速查</h2>
+      <dl class="glossary">
+        <div class="term-row"><dt>函数</dt><dd>一段有名字、可以反复调用的代码。把输入变成输出。</dd></div>
+        <div class="term-row"><dt>定义</dt><dd>函数的完整实现，带函数体；项目里同一个函数只能定义一次。</dd></div>
+        <div class="term-row"><dt>声明</dt><dd>只报长相：返回类型、名字、参数表，分号收尾，没有函数体。</dd></div>
+        <div class="term-row"><dt>调用</dt><dd>用 <code>名字(实参)</code> 让函数执行；调用时不写返回类型。</dd></div>
+        <div class="term-row"><dt>形参 / 实参</dt><dd>定义里的占位变量叫形参；调用时真正传进去的值叫实参。</dd></div>
+        <div class="term-row"><dt>返回值</dt><dd>函数交给调用者的结果；<code>void</code> 表示不返回任何值。</dd></div>
+        <div class="term-row"><dt>作用域</dt><dd>一个名字有效的代码范围；局部变量到最近的 <code>}</code> 结束。</dd></div>
+        <div class="term-row"><dt>局部变量</dt><dd>声明在函数或花括号内部，离开作用域即销毁。</dd></div>
+        <div class="term-row"><dt>重载</dt><dd>同名函数、参数列表不同；编译器按实参类型和个数选择。</dd></div>
+        <div class="term-row"><dt>头文件</dt><dd>通常放声明，供其他文件 <code>#include</code>；定义放源文件。</dd></div>
+        <div class="term-row"><dt>链接器</dt><dd>构建阶段把调用与实现接起来的工具；找不到实现就报 undefined reference。</dd></div>
+        <div class="term-row"><dt>未定义行为</dt><dd>标准不规定结果的行为，例如非 void 函数漏掉 return；结果不可依赖。</dd></div>
+      </dl>
+
+      <div class="next-stage">
+        <span class="ns-mark">→</span>
+        <div>
+          <h3>接下来会发生什么</h3>
+          <p>阶段 3 / 5 会继续回答：「数据到底怎么在函数之间流动？」引用、指针、数组传参、<code>const</code>——今天先照抄的 <code>const int* a</code>，到那里会被彻底拆开。现在，先把阶段 1 走完。</p>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>RM 算法组 · 阶段 1「函数」</span>
+        <span>完成进度自动保存在本机</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 代码片段 ==================== */
+const CODES = {
+'m1-defcall': `// ① 定义：造机器
+int add(int a, int b) {
+    return a + b;
+}
+
+// ② 调用：用机器
+int main() {
+    int r = add(2, 3);   // 把 2、3 送进去
+    cout << r;           // 打印 5
+}`,
+'m1q2': `int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int x = add(4, 5);
+    cout << x;
+}`,
+'m2-guess': `void addOne(int n) {   // n 是形参
+    n += 1;            // 改的是 n（复印件）
+}
+
+int main() {
+    int x = 5;
+    addOne(x);         // 把 5 复印给 n
+    cout << x;         // 输出什么？
+}`,
+'m2q1': `void change(int n) {
+    n = 100;
+}
+
+int main() {
+    int x = 7;
+    change(x);
+    cout << x;
+}`,
+'m3-sign': `int sign(int x) {
+    if (x > 0) return 1;
+    if (x < 0) return -1;
+    return 0;
+}`,
+'m3-void': `void sayHi() {
+    cout << "hi";
+}
+
+int main() {
+    int x = sayHi();   // ← 问题在这
+}`,
+'m3-missing': `int myAbs(int x) {
+    if (x < 0) return -x;
+    // x >= 0 时走到这里，没有 return！
+}`,
+'m4-scope': `int main() {
+    int a = 1;
+    {
+        int b = 2;
+        cout << a + b;   // 3
+    }
+    cout << a;           // 1
+    cout << b;           // 报错：b 已不存在
+}`,
+'m4q1': `int main() {
+    int a = 1;
+    {
+        int b = 2;
+    }
+    cout << b;
+}`,
+'m5-decl': `// math_utils.h —— 声明（菜单）
+int add(int a, int b);
+
+// math_utils.cpp —— 定义（后厨）
+#include "math_utils.h"
+
+int add(int a, int b) {
+    return a + b;
+}`,
+'m6-overload': `void print(int x)         { cout << "int: " << x; }
+void print(double x)      { cout << "double: " << x; }
+void print(const char* s) { cout << "text: " << s; }
+
+int main() {
+    print(3);       // int
+    print(3.14);    // double
+    print("hi");    // text
+}`,
+'m6-illegal': `int f(int x) {
+    return x;
+}
+
+double f(int x) {   // 只有返回类型不同
+    return x;
+}`,
+'m7-signatures': `int    sum(const int* a, int n);
+double average(const int* a, int n);
+int    maxOf(const int* a, int n);
+int    minOf(const int* a, int n);`,
+'m7-main': `int main() {
+    int a[10];
+    for (int i = 0; i < 10; i++) cin >> a[i];
+
+    cout << sum(a, 10) << endl;
+    cout << average(a, 10) << endl;
+    cout << maxOf(a, 10) << endl;
+    cout << minOf(a, 10) << endl;
+}`,
+'m7-ref': `#include <iostream>
+using namespace std;
+
+int sum(const int* a, int n) {
+    int total = 0;
+    for (int i = 0; i < n; i++) {
+        total += a[i];
+    }
+    return total;
+}
+
+double average(const int* a, int n) {
+    return (double)sum(a, n) / n;
+}
+
+int maxOf(const int* a, int n) {
+    int best = a[0];
+    for (int i = 1; i < n; i++) {
+        if (a[i] > best) best = a[i];
+    }
+    return best;
+}
+
+int minOf(const int* a, int n) {
+    int best = a[0];
+    for (int i = 1; i < n; i++) {
+        if (a[i] < best) best = a[i];
+    }
+    return best;
+}
+
+int main() {
+    int a[10];
+    for (int i = 0; i < 10; i++) cin >> a[i];
+
+    cout << sum(a, 10) << endl;
+    cout << average(a, 10) << endl;
+    cout << maxOf(a, 10) << endl;
+    cout << minOf(a, 10) << endl;
+    return 0;
+}`,
+'fq1': `int max2(int a, int b) {
+    if (a > b) return a;
+    // 补哪一行？
+}`
+};
+
+/* ==================== 小工具 ==================== */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function highlight(src){
+  const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(^\s*#\w+[^\n]*)|(\b(?:int|double|void|char|bool|float|const|auto|unsigned|long|short)\b)|(\b(?:return|if|else|for|while|true|false|using|namespace)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*(?=\s*\())/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src)) !== null){
+    out += esc(src.slice(last, m.index));
+    const cls = m[1] ? 'tok-com' : m[2] ? 'tok-str' : m[3] ? 'tok-pp' : m[4] ? 'tok-type' : m[5] ? 'tok-kw' : m[6] ? 'tok-num' : 'tok-fn';
+    out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+    last = re.lastIndex;
+  }
+  out += esc(src.slice(last));
+  return out;
+}
+
+function copyText(text, btn){
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = '已复制';
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch(e) {}
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+function renderCodes(){
+  $$('[data-code]').forEach(el => {
+    const raw = CODES[el.dataset.code];
+    if (raw == null) return;
+    if (el.tagName === 'PRE'){
+      el.innerHTML = highlight(raw);
+      return;
+    }
+    const file = el.dataset.file || 'code.cpp';
+    el.innerHTML =
+      '<div class="code-head"><span class="code-mark"></span><span class="code-file">' + esc(file) + '</span>' +
+      '<button class="copy-btn" type="button">复制</button></div>' +
+      '<pre><code>' + highlight(raw) + '</code></pre>';
+    const btn = el.querySelector('.copy-btn');
+    btn.addEventListener('click', () => copyText(raw, btn));
+  });
+}
+
+/* ==================== 状态与路由 ==================== */
+const STORE_KEY = 'rm-fn-stage1-v1';
+const MODULES = ['m1','m2','m3','m4','m5','m6','m7'];
+const FINAL_QUIZZES = ['fq1','fq2','fq3'];
+const VIEW_NAMES = {
+  home: '首页', m1: '定义与调用', m2: '参数传值', m3: '返回值',
+  m4: '局部变量作用域', m5: '声明与定义分开', m6: '重载',
+  m7: '实战：十个数统计', final: '验收 · 通关'
+};
+
+let state = { done:{}, solved:{}, certified:false, certDate:null, build:{}, buildPassed:false };
+try {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch(e) {}
+state.done = state.done || {};
+state.solved = state.solved || {};
+state.build = state.build || {};
+
+function save(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function setView(id){
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + id));
+  $$('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === id));
+  document.title = (VIEW_NAMES[id] ? VIEW_NAMES[id] + ' · ' : '') + 'RM 算法组 · 阶段 1 函数';
+}
+
+function route(){
+  const raw = (location.hash || '#/home').replace(/^#\/?/, '');
+  if (raw === 'map'){
+    setView('home');
+    setTimeout(() => {
+      const el = document.getElementById('map');
+      if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 60);
+    closeMenu();
+    return;
+  }
+  const id = ['home', ...MODULES, 'final'].includes(raw) ? raw : 'home';
+  setView(id);
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  closeMenu();
+}
+window.addEventListener('hashchange', route);
+
+/* ==================== 侧栏 / 手机菜单 ==================== */
+const sidebar = $('#sidebar');
+const scrim = $('#scrim');
+const menuToggle = $('#menuToggle');
+function openMenu(){
+  sidebar.classList.add('open');
+  scrim.classList.add('show');
+  menuToggle.setAttribute('aria-expanded','true');
+}
+function closeMenu(){
+  sidebar.classList.remove('open');
+  scrim.classList.remove('show');
+  menuToggle.setAttribute('aria-expanded','false');
+}
+menuToggle.addEventListener('click', () => {
+  sidebar.classList.contains('open') ? closeMenu() : openMenu();
+});
+scrim.addEventListener('click', closeMenu);
+$$('.nav-item').forEach(a => a.addEventListener('click', closeMenu));
+
+/* ==================== Toast ==================== */
+const toastEl = $('#toast');
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+}
+
+/* ==================== 进度 UI ==================== */
+function isFinalUnlocked(){
+  return MODULES.every(m => state.done[m]) && FINAL_QUIZZES.every(q => state.solved[q]);
+}
+
+function formatDate(iso){
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '—';
+  return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+}
+
+function updateProgressUI(){
+  const doneCount = MODULES.filter(m => state.done[m]).length + (state.certified ? 1 : 0);
+  const pct = Math.round(doneCount / 8 * 100);
+  $('#progressPct').textContent = pct + '%';
+  $('#progressFill').style.width = pct + '%';
+  $('#progressNote').textContent = state.certified
+    ? '阶段 1 已通关 · 证书已解锁'
+    : doneCount === 0 ? '还没开始，建议从关卡 01 走起' : '已完成 ' + doneCount + ' / 8 · 继续下一关';
+
+  $$('.nav-item').forEach(n => {
+    const k = n.dataset.nav;
+    const done = k === 'final' ? state.certified : !!state.done[k];
+    n.classList.toggle('done', done);
+    n.querySelector('.nav-flag').textContent = done ? '✓' : '';
+  });
+
+  let firstUndone = null;
+  ['m1','m2','m3','m4','m5','m6','m7'].some(m => {
+    if (!state.done[m]) { firstUndone = m; return true; }
+    return false;
+  });
+  if (!firstUndone && !state.certified) firstUndone = 'final';
+
+  $$('.road-item').forEach(item => {
+    const k = item.dataset.road;
+    const done = k === 'final' ? state.certified : !!state.done[k];
+    item.classList.toggle('done', done);
+    const isCurrent = k === firstUndone;
+    item.classList.toggle('current', isCurrent && !done);
+    const stateEl = item.querySelector('.road-state');
+    if (done) stateEl.textContent = '已完成';
+    else if (isCurrent) stateEl.textContent = '进行中';
+    else {
+      let started = false;
+      if (k === 'final') started = FINAL_QUIZZES.some(q => state.solved[q]);
+      else {
+        const view = document.getElementById('view-' + k);
+        if (view) started = $$('.quiz', view).some(q => state.solved[q.dataset.quiz]);
+      }
+      stateEl.textContent = started ? '进行中' : '未开始';
+    }
+  });
+
+  const startBtn = $('#homeStart');
+  const first = MODULES.find(m => !state.done[m]);
+  if (state.certified){
+    startBtn.href = '#/final';
+    startBtn.innerHTML = '查看通关证书 <span class="arr">→</span>';
+  } else if (first){
+    startBtn.href = '#/' + first;
+    const num = String(MODULES.indexOf(first) + 1).padStart(2,'0');
+    startBtn.innerHTML = (doneCount === 0 ? '从第一关开始' : '继续学习 · 关卡 ' + num) + ' <span class="arr">→</span>';
+  } else {
+    startBtn.href = '#/final';
+    startBtn.innerHTML = '前往验收 <span class="arr">→</span>';
+  }
+
+  updateAcceptStatuses();
+  updateCompleteBars();
+  updateFinalGate();
+}
+
+function updateAcceptStatuses(){
+  FINAL_QUIZZES.forEach((q, i) => {
+    const el = document.getElementById('accept-status-' + (i + 1));
+    if (!el) return;
+    const ok = !!state.solved[q];
+    el.textContent = ok ? '已达成' : '待检验';
+    el.classList.toggle('pass', ok);
+  });
+}
+
+function updateCompleteBars(){
+  $$('.complete-bar').forEach(bar => {
+    const btn = bar.querySelector('[data-complete]');
+    if (!btn) return;
+    const m = btn.dataset.complete;
+    const view = bar.closest('.view');
+    const quizzes = $$('.quiz', view);
+    const solved = quizzes.filter(q => state.solved[q.dataset.quiz]).length;
+    const total = quizzes.length;
+    const done = m === 'final' ? state.certified : !!state.done[m];
+    const note = bar.querySelector('.complete-note');
+
+    let ready;
+    if (m === 'm7') ready = solved === total && state.buildPassed;
+    else if (m === 'final') ready = isFinalUnlocked();
+    else ready = solved === total;
+
+    if (done){
+      bar.classList.add('done');
+      btn.disabled = false;
+      if (m === 'final') btn.innerHTML = '查看通关证书';
+      else btn.innerHTML = '已完成 ✓ <span class="arr">→</span>';
+      note.textContent = m === 'final' ? '证书已解锁' : '进度已记录，可继续下一关';
+      return;
+    }
+
+    bar.classList.remove('done');
+    btn.disabled = !ready;
+
+    if (m === 'final'){
+      btn.textContent = '领取通关证书';
+      const missM = MODULES.filter(x => !state.done[x]).length;
+      const missQ = quizzes.filter(q => !state.solved[q.dataset.quiz]).length;
+      note.textContent = ready ? '条件已满足，点击领取' : '还差 ' + missM + ' 关 · ' + missQ + ' 条验收';
+    } else if (m === 'm7'){
+      note.textContent = '实战 ' + (state.buildPassed ? '4/4 ✓' : '未通过') + ' · 检验 ' + solved + '/' + total;
+    } else {
+      note.textContent = '检验 ' + solved + ' / ' + total + ' 答对后解锁';
+    }
+  });
+}
+
+function updateFinalGate(){
+  const gate = $('#certGate');
+  const wrap = $('#certWrap');
+  if (!gate || !wrap) return;
+  if (state.certified){
+    gate.hidden = true;
+    wrap.hidden = false;
+    document.body.classList.add('certified');
+    $('#certDate').textContent = formatDate(state.certDate);
+  } else {
+    gate.hidden = false;
+    wrap.hidden = true;
+    document.body.classList.remove('certified');
+    const missM = MODULES.filter(m => !state.done[m]).length;
+    const missQ = FINAL_QUIZZES.filter(q => !state.solved[q]).length;
+    $('#certGateText').textContent =
+      (missM === 0 && missQ === 0)
+        ? '条件已满足：点击下方按钮领取证书。'
+        : '还差 ' + missM + ' 关 + ' + missQ + ' 条验收。完成后即可领取。';
+  }
+}
+
+/* ==================== 检验题 ==================== */
+function markQuizSolved(q, animate){
+  const fb = q.querySelector('.quiz-fb');
+  const ok = q.querySelector('.opt[data-ok="1"]');
+  q.classList.add('solved');
+  if (ok) ok.classList.add('correct');
+  if (fb){
+    fb.classList.add('show');
+    fb.innerHTML = '<span class="fb-ok">正确。</span>' + (q.dataset.explain || '');
+  }
+  const stateEl = q.querySelector('.quiz-state');
+  if (stateEl) stateEl.textContent = '已掌握';
+}
+
+function initQuizzes(){
+  $$('.quiz').forEach(q => {
+    const id = q.dataset.quiz;
+    if (state.solved[id]) markQuizSolved(q, false);
+    $$('.opt', q).forEach(opt => {
+      opt.addEventListener('click', () => {
+        if (q.classList.contains('solved')) return;
+        if (opt.dataset.ok === '1'){
+          state.solved[id] = true;
+          save();
+          markQuizSolved(q, true);
+          updateProgressUI();
+        } else {
+          const fb = q.querySelector('.quiz-fb');
+          $$('.opt', q).forEach(o => o.classList.remove('wrong'));
+          opt.classList.add('wrong');
+          if (fb){
+            fb.classList.add('show');
+            fb.innerHTML = '<span class="fb-no">再想想。</span>' + (opt.dataset.why || '这个选项不对，回到上面的解释再试一次。');
+          }
+          setTimeout(() => opt.classList.remove('wrong'), 650);
+        }
+      });
+    });
+  });
+}
+
+/* ==================== 完成按钮 ==================== */
+function initCompleteButtons(){
+  $$('[data-complete]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.complete;
+      if (btn.disabled) return;
+      if (m === 'final'){
+        if (state.certified){
+          $('#certWrap').scrollIntoView({ behavior:'smooth', block:'center' });
+          return;
+        }
+        state.certified = true;
+        state.certDate = new Date().toISOString();
+        save();
+        toast('通关成功：阶段 1 · 函数');
+        updateProgressUI();
+        setTimeout(() => {
+          $('#certWrap').scrollIntoView({ behavior:'smooth', block:'center' });
+        }, 120);
+        return;
+      }
+      if (state.done[m]){
+        const idx = MODULES.indexOf(m);
+        const next = idx < MODULES.length - 1 ? MODULES[idx + 1] : 'final';
+        location.hash = '#/' + next;
+        return;
+      }
+      state.done[m] = true;
+      save();
+      toast('已完成：' + VIEW_NAMES[m]);
+      updateProgressUI();
+      const idx = MODULES.indexOf(m);
+      const next = idx < MODULES.length - 1 ? MODULES[idx + 1] : 'final';
+      setTimeout(() => { location.hash = '#/' + next; }, 700);
+    });
+  });
+}
+
+/* ==================== 函数解剖 ==================== */
+const ANATOMY = {
+  type: { label:'01 / 返回类型', title:'返回类型', desc:'这台机器出什么货。<code>int</code> 表示返回一个整数；<code>void</code> 表示什么都不返回。' },
+  name: { label:'02 / 函数名', title:'函数名', desc:'你自己起的名字，调用时靠它找到机器。见名知意，比如 <code>sum</code>、<code>maxOf</code>。' },
+  params: { label:'03 / 参数表', title:'参数表', desc:'机器入口。<code>int a, int b</code> 表示要有两个整数送进来。这里的 a、b 是<strong>形参</strong>，只是占位名字。' },
+  body: { label:'04 / 函数体', title:'函数体与 return', desc:'花括号里是加工过程。<code>return a + b;</code> 同时做两件事：把结果交出去，并立刻结束函数。' },
+  call: { label:'05 / 调用', title:'调用表达式', desc:'使用机器。写函数名 + 实参即可，<strong>不要写返回类型</strong>。<code>add(2, 3)</code> 里的 2、3 叫<strong>实参</strong>。' }
+};
+function initAnatomy(){
+  $$('.hot').forEach(hot => {
+    hot.addEventListener('click', () => {
+      $$('.hot').forEach(h => h.classList.remove('active'));
+      hot.classList.add('active');
+      const d = ANATOMY[hot.dataset.a];
+      if (!d) return;
+      $('#anat-label').textContent = d.label;
+      $('#anat-title').textContent = d.title;
+      $('#anat-desc').innerHTML = d.desc;
+    });
+  });
+}
+
+/* ==================== M1 实验台 ==================== */
+function initM1(){
+  const aEl = $('#m1-a'), bEl = $('#m1-b'), run = $('#m1-run'), out = $('#m1-out'), log = $('#m1-log'), machine = $('#m1-machine');
+  if (!run) return;
+  let seeded = false;
+  function pushLog(html){
+    if (!seeded){ log.innerHTML = ''; seeded = true; }
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = html;
+    log.prepend(line);
+    while (log.children.length > 4) log.lastElementChild.remove();
+  }
+  $$('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.step);
+      let v = parseInt(input.value, 10);
+      if (isNaN(v)) v = 0;
+      v = Math.max(-99, Math.min(99, v + parseInt(btn.dataset.d, 10)));
+      input.value = v;
+    });
+  });
+  [aEl, bEl].forEach(inp => {
+    inp.addEventListener('change', () => {
+      let v = parseInt(inp.value, 10);
+      if (isNaN(v)) v = 0;
+      inp.value = Math.max(-99, Math.min(99, v));
+    });
+  });
+  run.addEventListener('click', () => {
+    let a = parseInt(aEl.value, 10); if (isNaN(a)) a = 0;
+    let b = parseInt(bEl.value, 10); if (isNaN(b)) b = 0;
+    out.textContent = '…';
+    machine.classList.add('working');
+    setTimeout(() => {
+      const r = a + b;
+      out.textContent = r;
+      out.classList.remove('pop');
+      void out.offsetWidth;
+      out.classList.add('pop');
+      machine.classList.remove('working');
+      pushLog('add(' + a + ', ' + b + ') = <b>' + r + '</b> <span class="ok">← return 交回调用处</span>');
+    }, 430);
+  });
+}
+
+/* ==================== M2 实验台 ==================== */
+function initM2(){
+  const call = $('#m2-call'), inc = $('#m2-inc'), ret = $('#m2-ret'), reset = $('#m2-reset');
+  const callee = $('#m2-callee'), nEl = $('#m2-n'), nBox = $('#m2-n-box'), xBox = $('#m2-x-box'), log = $('#m2-log');
+  if (!call) return;
+  let n = 5, seeded = false;
+  function pushLog(html){
+    if (!seeded){ log.innerHTML = ''; seeded = true; }
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = html;
+    log.prepend(line);
+    while (log.children.length > 4) log.lastElementChild.remove();
+  }
+  function pulse(el){
+    el.classList.remove('pulse');
+    void el.offsetWidth;
+    el.classList.add('pulse');
+  }
+  call.addEventListener('click', () => {
+    n = 5;
+    nEl.textContent = n;
+    callee.classList.remove('hidden');
+    call.disabled = true;
+    inc.disabled = false;
+    ret.disabled = false;
+    pulse(nBox);
+    pushLog('调用 addOne(x)：把 x 的值 <b>5</b> 复印给 n。');
+  });
+  inc.addEventListener('click', () => {
+    n += 1;
+    nEl.textContent = n;
+    pulse(nBox);
+    pushLog('函数内 n += 1 → n = <b>' + n + '</b>。改的是复印件，x 仍是 5。');
+  });
+  ret.addEventListener('click', () => {
+    callee.classList.add('hidden');
+    inc.disabled = true;
+    ret.disabled = true;
+    pulse(xBox);
+    pushLog('addOne 结束，n 被销毁。main 的 x 仍是 <b>5</b> <span class="ok">← 原件没动</span>');
+  });
+  reset.addEventListener('click', () => {
+    n = 5;
+    nEl.textContent = 5;
+    callee.classList.add('hidden');
+    call.disabled = false;
+    inc.disabled = true;
+    ret.disabled = true;
+    seeded = false;
+    log.innerHTML = '<div class="log-line">x = 5 已经就位，等一次调用。</div>';
+    $('#m2-x').textContent = '5';
+  });
+}
+
+/* ==================== M3 返回值 ==================== */
+function initM3(){
+  const range = $('#m3-x'), val = $('#m3-x-val'), out = $('#m3-out'), trace = $('#m3-trace'), code = $('#m3-code');
+  if (!range) return;
+  const lines = $$('.cl', code);
+  function update(v){
+    v = parseInt(v, 10);
+    val.textContent = v;
+    let sign, branch, path;
+    if (v > 0){ sign = 1; branch = 'pos'; path = 'x = ' + v + ' → x > 0 成立 → return 1'; }
+    else if (v < 0){ sign = -1; branch = 'neg'; path = 'x = ' + v + ' → x > 0 不成立 → x < 0 成立 → return -1'; }
+    else { sign = 0; branch = 'zero'; path = 'x = 0 → 两个 if 都不成立 → return 0'; }
+    lines.forEach(l => l.classList.toggle('active', l.dataset.branch === branch));
+    out.textContent = sign;
+    out.classList.remove('pop');
+    void out.offsetWidth;
+    out.classList.add('pop');
+    trace.textContent = path;
+  }
+  range.addEventListener('input', e => update(e.target.value));
+  update(range.value);
+
+  const voidBtn = $('#m3-void-run'), voidErr = $('#m3-void-error');
+  if (voidBtn){
+    voidBtn.addEventListener('click', () => {
+      voidErr.hidden = false;
+      voidBtn.textContent = '已确认：编译失败';
+      voidBtn.disabled = true;
+    });
+  }
+}
+
+/* ==================== M4 作用域 ==================== */
+function initM4(){
+  const code = $('#m4-code');
+  if (!code) return;
+  const lines = $$('.cl', code);
+  const aChip = $('#m4-a'), bChip = $('#m4-b'), inner = $('#m4-inner');
+  const consoleEl = $('#m4-console'), msg = $('#m4-msg');
+  const prev = $('#m4-prev'), next = $('#m4-next'), restart = $('#m4-restart'), dots = $('#m4-dots');
+  const steps = [
+    { line:1, msg:'进入 main：外层房间打开。这个范围就是 main 的作用域。', con:'进入 main()', a:false, b:false, inner:'unborn' },
+    { line:2, msg:'声明 a：外间里放进了变量 a，值为 1。', con:'a = 1', a:true, b:false, inner:'unborn' },
+    { line:3, msg:'遇到内层的 {：再开一个小房间。', con:'进入内层 {', a:true, b:false, inner:'open' },
+    { line:4, msg:'声明 b：b 只属于里间，外间看不到它。', con:'b = 2', a:true, b:true, inner:'open' },
+    { line:5, msg:'使用 a + b：两个变量都活着，算出 3。', con:'输出 3', a:true, b:true, inner:'open' },
+    { line:6, msg:'遇到 }：里间关闭，b 随房间一起销毁。', con:'退出内层，b 被销毁', a:true, b:false, inner:'closed' },
+    { line:7, msg:'a 还活着，正常输出 1。', con:'输出 1', a:true, b:false, inner:'closed' },
+    { line:8, msg:'再想用 b：编译器找不到这个名字。', con:"编译错误：'b' was not declared in this scope", a:true, b:false, inner:'closed', err:true }
+  ];
+  let cur = -1;
+  steps.forEach(() => {
+    const d = document.createElement('span');
+    d.className = 'step-dot';
+    dots.appendChild(d);
+  });
+  const dotEls = $$('.step-dot', dots);
+
+  function render(){
+    const s = cur >= 0 ? steps[cur] : null;
+    lines.forEach((l, i) => l.classList.toggle('active', !!s && i === s.line - 1));
+    aChip.classList.toggle('off', !s || !s.a);
+    bChip.classList.toggle('off', !s || !s.b);
+    inner.classList.toggle('unborn', !s || s.inner === 'unborn');
+    inner.classList.toggle('closed', !!s && s.inner === 'closed');
+    consoleEl.classList.toggle('error', !!s && !!s.err);
+    if (s){
+      consoleEl.textContent = s.con;
+      msg.textContent = s.msg;
+    } else {
+      consoleEl.textContent = '等待执行……';
+      msg.textContent = '点「下一步」开始逐行执行。';
+    }
+    prev.disabled = cur <= 0;
+    next.disabled = cur >= steps.length - 1;
+    dotEls.forEach((d, i) => d.classList.toggle('on', i <= cur));
+  }
+  next.addEventListener('click', () => { if (cur < steps.length - 1){ cur++; render(); } });
+  prev.addEventListener('click', () => { if (cur > 0){ cur--; render(); } });
+  restart.addEventListener('click', () => { cur = -1; render(); });
+  render();
+}
+
+/* ==================== M5 构建 ==================== */
+function initM5(){
+  const impl = $('#m5-impl');
+  if (!impl) return;
+  const cppCard = $('#m5-cpp-card'), cppNote = $('#m5-cpp-note');
+  const btn = $('#m5-build'), terminal = $('#m5-terminal');
+  const nodes = { p1: $('#m5-p1'), p2: $('#m5-p2'), p3: $('#m5-p3') };
+  let building = false;
+
+  function resetPipeline(){
+    Object.values(nodes).forEach(n => n.className = 'pnode');
+  }
+  function setNode(key, cls){
+    nodes[key].className = 'pnode ' + cls;
+  }
+  function log(text, cls){
+    const line = document.createElement('div');
+    line.className = 'term-line ' + (cls || '');
+    line.textContent = text;
+    terminal.appendChild(line);
+  }
+  function updateCard(){
+    cppCard.classList.toggle('removed', !impl.checked);
+    cppNote.textContent = impl.checked
+      ? '后厨里真的做了这道菜。'
+      : '实现被删掉了——菜单上还有，后厨没这道菜。';
+  }
+  impl.addEventListener('change', () => {
+    updateCard();
+    resetPipeline();
+    terminal.innerHTML = '<div class="term-line dim">文件已修改，重新构建看看。</div>';
+  });
+  btn.addEventListener('click', async () => {
+    if (building) return;
+    building = true;
+    btn.disabled = true;
+    resetPipeline();
+    terminal.innerHTML = '';
+    setNode('p1','active');
+    log('[1/3] 编译 main.cpp ...', 'dim');
+    await wait(420);
+    setNode('p1','done');
+    log('  ✓ 读到 math_utils.h 中的声明，认识 add(int, int)', 'ok');
+    setNode('p2','active');
+    log('[2/3] 链接：寻找 add 的实现 ...', 'dim');
+    await wait(480);
+    if (impl.checked){
+      setNode('p2','done');
+      log('  ✓ 在 math_utils.cpp 中找到定义', 'ok');
+      setNode('p3','active');
+      log('[3/3] 运行 main ...', 'dim');
+      await wait(380);
+      setNode('p3','done');
+      log('  add(2, 3) = 5', 'ok');
+      log('BUILD SUCCESS', 'ok');
+    } else {
+      setNode('p2','fail');
+      log("  ✗ undefined reference to 'add(int, int)'", 'err');
+      log('  → 菜单上有这道菜，后厨没有实现。', 'err');
+      log('BUILD FAILED：程序没有生成。', 'err');
+    }
+    building = false;
+    btn.disabled = false;
+  });
+  updateCard();
+}
+
+/* ==================== M6 重载 ==================== */
+function initM6(){
+  const typeSel = $('#m6-type'), valInput = $('#m6-value'), run = $('#m6-run');
+  if (!run) return;
+  const machines = $$('.machine-card');
+  const logEl = $('#m6-log');
+  const samples = { int:'3', double:'3.5', string:'hi' };
+  const sigs = { int:'print(int)', double:'print(double)', string:'print(const char*)' };
+  let seeded = false;
+  function pushLog(html){
+    if (!seeded){ logEl.innerHTML = ''; seeded = true; }
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = html;
+    logEl.prepend(line);
+    while (logEl.children.length > 4) logEl.lastElementChild.remove();
+  }
+  typeSel.addEventListener('change', () => {
+    valInput.value = samples[typeSel.value];
+  });
+  run.addEventListener('click', () => {
+    const t = typeSel.value;
+    let v = valInput.value.trim();
+    if (!v) v = samples[t];
+    machines.forEach(m => {
+      m.classList.remove('active','dim');
+      m.querySelector('.mc-out').textContent = '';
+    });
+    const chosen = machines.find(m => m.dataset.machine === t);
+    machines.forEach(m => { if (m !== chosen) m.classList.add('dim'); });
+    chosen.classList.add('active');
+    chosen.querySelector('.mc-out').textContent = '← 选中';
+    const arg = t === 'string' ? '"' + v + '"' : v;
+    pushLog('print(' + arg + ') → 编译期匹配 <b>' + sigs[t] + '</b>');
+  });
+
+  const badBtn = $('#m6-illegal-run'), badErr = $('#m6-illegal-error');
+  if (badBtn){
+    badBtn.addEventListener('click', () => {
+      badErr.hidden = false;
+      badBtn.textContent = '已确认：编译失败';
+      badBtn.disabled = true;
+    });
+  }
+}
+
+/* ==================== M7 实战台 ==================== */
+function initM7(){
+  const builder = $('.builder');
+  if (!builder) return;
+  const selects = $$('[data-build]');
+  const statusEls = {};
+  $$('[data-status]').forEach(el => { statusEls[el.dataset.status] = el; });
+  const cards = {};
+  $$('[data-fncard]').forEach(c => { cards[c.dataset.fncard] = c; });
+  const consoleEl = $('#m7-console'), hintsEl = $('#m7-hints'), scoreEl = $('#m7-score');
+  const inputEl = $('#m7-input'), runBtn = $('#m7-run');
+  const presetBtns = $$('.dataset .chip');
+  const DATASETS = {
+    mixed: [3,1,4,1,5,9,2,6,5,3],
+    negative: [-5,-2,-9,-1,-7,-3,-8,-4,-6,-2],
+    same: [7,7,7,7,7,7,7,7,7,7]
+  };
+  const N = 10;
+  let data = DATASETS.mixed.slice();
+  let hasRun = false;
+  let lastScore = 0;
+
+  function randomData(){
+    return Array.from({ length: N }, () => Math.floor(Math.random() * 19) - 9);
+  }
+  function updateInput(){
+    inputEl.textContent = data.join(' ');
+  }
+  function fmt(x){
+    if (Number.isInteger(x)) return String(x);
+    return String(Number(x.toFixed(6)));
+  }
+  function allFilled(){
+    return selects.every(s => s.value !== '');
+  }
+  function choices(){
+    const c = {};
+    selects.forEach(s => { c[s.dataset.build] = s.value; });
+    return c;
+  }
+  function sumWith(a, n, c){
+    let total = c.sumInit === '0' ? 0 : a[0];
+    for (let i = 0; i < n; i++){
+      if (c.sumOp === '+=') total += a[i];
+      else total = a[i];
+    }
+    return total;
+  }
+  function avgWith(s, n, c){
+    if (c.avgExpr === 'cast') return s / n;
+    return Math.trunc(s / n);
+  }
+  function maxWith(a, n, c){
+    let best = c.maxInit === 'a[0]' ? a[0] : 0;
+    for (let i = 1; i < n; i++){
+      const hit = c.maxCmp === '>' ? a[i] > best : a[i] < best;
+      if (hit) best = a[i];
+    }
+    return best;
+  }
+  function minWith(a, n, c){
+    let best = c.minInit === 'a[0]' ? a[0] : 0;
+    for (let i = 1; i < n; i++){
+      const hit = c.minCmp === '<' ? a[i] < best : a[i] > best;
+      if (hit) best = a[i];
+    }
+    return best;
+  }
+
+  function setStatus(key, status){
+    const el = statusEls[key];
+    const card = cards[key];
+    if (!el || !card) return;
+    el.classList.remove('pass','fail');
+    card.classList.remove('pass','fail');
+    if (status === 'pass'){ el.textContent = '✓ 通过'; el.classList.add('pass'); card.classList.add('pass'); }
+    else if (status === 'fail'){ el.textContent = '✗ 不匹配'; el.classList.add('fail'); card.classList.add('fail'); }
+    else el.textContent = '未运行';
+  }
+
+  function resetResults(){
+    Object.keys(statusEls).forEach(k => setStatus(k, ''));
+    scoreEl.textContent = '0 / 4';
+    scoreEl.classList.remove('pass');
+    consoleEl.innerHTML = '<div class="c-line dim">等待运行……</div>';
+    hintsEl.innerHTML = '';
+  }
+
+  function runBuild(announce){
+    if (!allFilled()){
+      const missing = selects.filter(s => !s.value).length;
+      consoleEl.innerHTML = '<div class="c-line dim">还有 ' + missing + ' 个空没填——先把四个函数装完整。</div>';
+      hintsEl.innerHTML = '';
+      scoreEl.textContent = '0 / 4';
+      Object.keys(statusEls).forEach(k => setStatus(k, ''));
+      return;
+    }
+    hasRun = true;
+    const c = choices();
+    const n = data.length;
+    const s = sumWith(data, n, c);
+    const avg = avgWith(s, n, c);
+    const mx = maxWith(data, n, c);
+    const mn = minWith(data, n, c);
+    const expSum = data.reduce((a,b) => a + b, 0);
+    const expAvg = expSum / n;
+    const expMax = Math.max(...data);
+    const expMin = Math.min(...data);
+    const okSum = s === expSum;
+    const okAvg = Math.abs(avg - expAvg) < 1e-9;
+    const okMax = mx === expMax;
+    const okMin = mn === expMin;
+    const checks = [okSum, okAvg, okMax, okMin];
+    const score = checks.filter(Boolean).length;
+
+    const rows = [
+      ['sum(a, 10)', s, okSum],
+      ['average(a, 10)', fmt(avg), okAvg],
+      ['maxOf(a, 10)', mx, okMax],
+      ['minOf(a, 10)', mn, okMin]
+    ];
+    consoleEl.innerHTML = '<div class="c-line dim" style="justify-content:flex-start">输入：' + esc(data.join(' ')) + '</div>' +
+      rows.map(r => '<div class="c-line"><span class="dim">' + r[0] + '</span><span class="cv">' + esc(String(r[1])) + '</span><span class="' + (r[2] ? 'ok' : 'bad') + '">' + (r[2] ? '✓' : '✗') + '</span></div>').join('');
+    scoreEl.textContent = score + ' / 4';
+    scoreEl.classList.toggle('pass', score === 4);
+
+    setStatus('sum', okSum ? 'pass' : 'fail');
+    setStatus('avg', okAvg ? 'pass' : 'fail');
+    setStatus('max', okMax ? 'pass' : 'fail');
+    setStatus('min', okMin ? 'pass' : 'fail');
+
+    const hints = [];
+    if (score === 4){
+      hints.push('<p class="good">4/4 全部正确——程序输出与预期一致。换一组测试数据再验一次，会更稳。</p>');
+    } else {
+      if (!okSum){
+        if (c.sumOp === '=') hints.push('<p>sum：<code>total = a[i]</code> 每轮都在覆盖，最后只剩最后一个数。累加要用 <code>+=</code>。</p>');
+        else if (c.sumInit === 'a[0]') hints.push('<p>sum：<code>total</code> 从 a[0] 起步，循环又从 i=0 加了一遍，第一个数被算了两次。改用 0 起步。</p>');
+        else hints.push('<p>sum 的结果不对，检查初始值和累加方式。</p>');
+      }
+      if (!okAvg){
+        if (c.avgExpr !== 'cast') hints.push('<p>average：<code>sum(a, n) / n</code> 是整数除法，小数在相除时已经被砍掉。先把 sum 或 n 转成 double 再除。</p>');
+        else if (!okSum) hints.push('<p>average 调用了你自己的 sum；sum 错了，平均值也会跟着错。先修 sum。</p>');
+        else hints.push('<p>average 的结果不对，检查表达式。</p>');
+      }
+      if (!okMax){
+        if (c.maxCmp === '<') hints.push('<p>maxOf：比较条件反了，这样找到的是更小的数。换回 <code>&gt;</code>。</p>');
+        else if (c.maxInit === '0' && expMax < 0) hints.push('<p>maxOf：best 从 0 起步，在全负数里 0 永远最大。改用 a[0] 当第一任擂主。</p>');
+        else hints.push('<p>maxOf 的结果不对，检查初始值和比较方向。</p>');
+      }
+      if (!okMin){
+        if (c.minCmp === '>') hints.push('<p>minOf：比较条件反了，这样找到的是更大的数。换回 <code>&lt;</code>。</p>');
+        else if (c.minInit === '0' && expMin > 0) hints.push('<p>minOf：best 从 0 起步，0 比所有正数都小，永远当选最小值。改用 a[0] 起步。</p>');
+        else hints.push('<p>minOf 的结果不对，检查初始值和比较方向。</p>');
+      }
+      if (okMax && c.maxInit === '0' && expMax > 0 && expMin > 0){
+        hints.push('<p>提醒：这组数据里 maxOf 从 0 起步刚好没暴露问题；如果全是负数，0 会一直赢。切到「全负数」再验一次。</p>');
+      }
+      if (okMin && c.minInit === '0' && expMin < 0 && expMax < 0){
+        hints.push('<p>提醒：全负数下 minOf 从 0 起步刚好比所有数都小，结果碰巧对；换成正数数据就会暴露问题。</p>');
+      }
+    }
+    hintsEl.innerHTML = hints.join('');
+
+    const passed = score === 4;
+    const wasPassed = state.buildPassed;
+    state.buildPassed = passed;
+    save();
+    if (passed && !wasPassed && announce) toast('实战台 4/4 通过');
+    updateProgressUI();
+  }
+
+  selects.forEach(sel => {
+    const saved = state.build[sel.dataset.build];
+    if (saved) sel.value = saved;
+    sel.classList.toggle('filled', sel.value !== '');
+    sel.addEventListener('change', () => {
+      state.build[sel.dataset.build] = sel.value;
+      sel.classList.toggle('filled', sel.value !== '');
+      save();
+      if (allFilled()) runBuild(true);
+      else resetResults();
+    });
+  });
+
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      presetBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = btn.dataset.preset;
+      data = p === 'random' ? randomData() : DATASETS[p].slice();
+      updateInput();
+      if (hasRun && allFilled()) runBuild(false);
+    });
+  });
+
+  runBtn.addEventListener('click', () => runBuild(true));
+
+  updateInput();
+  if (allFilled()) runBuild(false);
+}
+
+/* ==================== 初始化 ==================== */
+renderCodes();
+initAnatomy();
+initM1();
+initM2();
+initM3();
+initM4();
+initM5();
+initM6();
+initM7();
+initQuizzes();
+initCompleteButtons();
+
+$('#resetProgress').addEventListener('click', () => {
+  if (confirm('确定要清空所有学习进度吗？此操作不可撤销。')){
+    try { localStorage.removeItem(STORE_KEY); } catch(e) {}
+    location.reload();
+  }
+});
+
+const printBtn = $('#printCert');
+if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+updateProgressUI();
+route();
+
+})();
+</script>
+
+
+<style id="rm-course-back-style">
+.rm-course-back{
+  position:fixed;right:18px;bottom:18px;z-index:70;box-sizing:border-box;
+  display:inline-flex;align-items:center;gap:7px;padding:9px 14px;
+  border:1px solid #D9CDB6;border-radius:999px;
+  background:rgba(250,246,236,.94);color:#1E2A3A;
+  font:12px/1 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  text-decoration:none;letter-spacing:.01em;
+  box-shadow:0 10px 24px -16px rgba(30,42,58,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.rm-course-back:hover{background:#1E2A3A;color:#F7F1E3;border-color:#1E2A3A}
+.rm-course-back b{font-weight:400;font-family:Consolas,"Courier New",monospace}
+.rm-course-back span{white-space:nowrap}
+@media (max-width:680px){.rm-course-back{right:12px;bottom:12px;padding:8px 12px;font-size:11px}}
+@media print{.rm-course-back{display:none!important}}
+</style>
+<a class="rm-course-back" href="../index.html" rel="home" title="返回《RM 算法组入门教程》首页"><b>←</b><span>课程首页</span></a>
+</body>
+</html>

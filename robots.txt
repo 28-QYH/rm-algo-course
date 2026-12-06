@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rm-algo-course-ov0hj93ovcv.qoder.zone/sitemap.xml

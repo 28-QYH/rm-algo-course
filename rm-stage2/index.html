@@ -1,0 +1,3841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数组与 vector · C++ 阶段 02 | RM 算法组入门教程</title>
+<style>
+
+/* ============ 基础 ============ */
+:root{
+  --paper:#F3EDE0;
+  --paper-hi:#FAF6EC;
+  --card:#FBF8F1;
+  --card-soft:#F6F0E3;
+  --ink:#1E2A38;
+  --ink-2:#3B4654;
+  --muted:#7B7568;
+  --faint:#A39B8B;
+  --line:#E2D8C5;
+  --line-2:#D3C6AD;
+  --rust:#AF5129;
+  --rust-deep:#8C3D1D;
+  --rust-tint:#F1DFD2;
+  --sage:#5C7160;
+  --sage-tint:#E7EDE4;
+  --gold:#B98B47;
+  --code:#17202B;
+  --code-2:#1D2833;
+  --code-fg:#E9E2D2;
+  --font-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","Georgia",serif;
+  --font-mono:"Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  --shadow-sm:0 1px 2px rgba(30,42,56,.04),0 8px 24px -18px rgba(30,42,56,.35);
+  --shadow-lg:0 30px 70px -50px rgba(30,42,56,.55);
+  --radius:15px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--font-sans);
+  font-size:16.5px;
+  line-height:1.85;
+  background:
+    radial-gradient(1100px 620px at 82% -8%, rgba(255,252,244,.95), rgba(255,252,244,0) 62%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--rust);color:#FFF7EA}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+svg{display:block;max-width:100%}
+code{font-family:var(--font-mono)}
+:focus-visible{outline:2px solid var(--rust);outline-offset:3px;border-radius:4px}
+.grain{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+
+/* ============ 侧边栏 ============ */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:272px;z-index:50;
+  display:flex;flex-direction:column;gap:24px;
+  padding:30px 22px 26px;
+  border-right:1px solid var(--line);
+  background:linear-gradient(180deg, rgba(250,246,237,.92), rgba(244,238,226,.9));
+  backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:42px;height:42px;flex:0 0 auto;border:1px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--font-serif);font-size:22px;font-style:italic;
+  background:var(--paper-hi);box-shadow:inset 0 0 0 3px var(--paper-hi),inset 0 0 0 4px var(--line);
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.35}
+.brand-text b{font-size:14px;letter-spacing:.06em}
+.brand-text em{font-style:normal;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.side-progress{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 2px}
+.sp-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);letter-spacing:.08em}
+.sp-row b{font-family:var(--font-serif);font-size:19px;color:var(--ink);font-weight:600}
+.sp-bar{height:3px;background:var(--line);border-radius:99px;margin:10px 0 9px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;background:var(--rust);border-radius:99px;transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.sp-note{font-size:11.5px;color:var(--faint);line-height:1.5}
+.nav{display:flex;flex-direction:column;gap:2px;overflow-y:auto;margin:0 -8px;padding:0 8px}
+.nav-item{
+  display:grid;grid-template-columns:26px 1fr 18px;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:9px;color:var(--ink-2);font-size:13.5px;
+  border:1px solid transparent;transition:background .2s,border-color .2s,color .2s;
+}
+.nav-item:hover{background:rgba(255,253,246,.7);border-color:var(--line)}
+.nav-item .nav-num{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);letter-spacing:.08em}
+.nav-item .nav-flag{width:16px;height:16px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:9px;color:transparent}
+.nav-item.active{
+  background:var(--paper-hi);border-color:var(--line-2);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+}
+.nav-item.active .nav-num{color:var(--rust)}
+.nav-item.done .nav-flag{background:var(--sage);border-color:var(--sage);color:#F7FBF3}
+.nav-item.active .nav-flag{border-color:var(--ink-2)}
+.nav-item.done.active .nav-flag{border-color:var(--sage)}
+.nav-item.nav-final{margin-top:8px;border-top:1px dashed var(--line);border-radius:0 0 9px 9px;padding-top:13px}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.reset-btn{font-size:12px;color:var(--faint);text-decoration:underline;text-underline-offset:3px}
+.reset-btn:hover{color:var(--rust)}
+.side-foot p{font-size:10.5px;color:var(--faint);margin-top:6px;line-height:1.5}
+
+/* ============ 主区域 ============ */
+.main{margin-left:272px;min-height:100vh}
+.view{display:none}
+.view.active{display:block}
+.view-inner{max-width:900px;margin:0 auto;padding:58px 56px 100px;animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+.view-inner.wide{max-width:1100px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ============ 通用文字 ============ */
+.kicker{
+  display:flex;align-items:center;gap:10px;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--rust);font-weight:600;
+}
+.kicker::before{content:"";width:22px;height:1px;background:var(--rust);opacity:.7}
+.lead{font-size:18px;line-height:1.9;color:var(--ink-2)}
+.prose p{margin:14px 0;color:var(--ink-2)}
+.prose p:first-child{margin-top:0}
+.prose strong,.lead strong{color:var(--ink);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.rust{color:var(--rust)}
+.serif{font-family:var(--font-serif)}
+.prose code,.small-code{
+  font-size:.88em;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;
+  padding:1px 6px;color:var(--ink);white-space:nowrap;
+}
+.rule{border:0;border-top:1px solid var(--line);margin:40px 0}
+.sec-title{display:flex;align-items:baseline;gap:12px;margin:54px 0 18px}
+.sec-title .sec-idx{font-family:var(--font-serif);font-size:14px;color:var(--rust);letter-spacing:.06em}
+.sec-title h2{font-family:var(--font-serif);font-size:27px;font-weight:600;letter-spacing:.01em;line-height:1.4}
+.sec-sub{color:var(--muted);font-size:14.5px;margin:-6px 0 18px 27px}
+
+/* 提示条 */
+.note{
+  display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;
+  margin:24px 0;padding:17px 20px;
+  background:linear-gradient(90deg,#FBF5E8,#F8F1E1);
+  border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:8px;
+}
+.note .note-tag{font-size:10.5px;letter-spacing:.15em;font-weight:700;color:var(--rust);padding-top:4px;white-space:nowrap}
+.note p{font-size:14.5px;line-height:1.8;color:var(--ink-2);margin:0}
+.note.tip{border-left-color:var(--sage);background:linear-gradient(90deg,#F3F6EE,#EFF3E9)}
+.note.tip .note-tag{color:var(--sage)}
+.note.quiet{border-left-color:var(--line-2)}
+.note.quiet .note-tag{color:var(--muted)}
+.note code{font-size:.88em}
+
+/* ============ 按钮 ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 20px;border:1px solid var(--line-2);border-radius:9px;
+  background:rgba(255,253,246,.65);font-size:14px;font-weight:500;color:var(--ink);
+  transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--ink-2);background:var(--paper-hi);box-shadow:var(--shadow-sm)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#F7F0E1}
+.btn.primary:hover{background:#2A3949;border-color:#2A3949}
+.btn.rust{background:var(--rust);border-color:var(--rust);color:#FFF7EA}
+.btn.rust:hover{background:var(--rust-deep);border-color:var(--rust-deep)}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none;box-shadow:none}
+.btn .arr{font-family:var(--font-serif);transition:transform .2s}
+.btn:hover .arr{transform:translateX(3px)}
+
+/* ============ 首页 ============ */
+.hero{display:grid;grid-template-columns:1.12fr .88fr;gap:46px;align-items:center;padding:26px 0 30px;min-height:520px}
+.hero-copy h1{font-family:var(--font-serif);font-weight:600;line-height:1.14;margin:22px 0 0;letter-spacing:.01em}
+.hero-copy h1 .h1-main{display:block;font-size:clamp(54px,6vw,78px);letter-spacing:.02em}
+.hero-copy h1 .h1-sub{display:block;font-size:clamp(24px,2.6vw,33px);color:var(--rust);margin-top:14px;line-height:1.45}
+.hero-copy .lead{margin-top:22px;max-width:520px;font-size:16.5px}
+.hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+.meta-chip{
+  font-size:11.5px;letter-spacing:.04em;color:var(--muted);
+  padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(251,248,241,.5);
+}
+.hero-art{position:relative}
+.plot-card{
+  position:relative;padding:24px 22px 16px;border:1px solid var(--line-2);border-radius:18px;
+  background:linear-gradient(180deg,var(--paper-hi),#F7F1E4);
+  box-shadow:var(--shadow-lg);
+  transform:rotate(.4deg);
+}
+.plot-card::before{
+  content:"";position:absolute;inset:7px;border:1px solid rgba(30,42,56,.07);border-radius:13px;pointer-events:none;
+}
+.plot-card svg{width:100%;height:auto}
+.plot-caption{font-family:var(--font-serif);font-size:13.5px;color:var(--muted);text-align:center;margin-top:6px;letter-spacing:.04em}
+.plot-chip{
+  position:absolute;left:18px;bottom:52px;
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink);
+  background:var(--paper-hi);border:1px solid var(--line-2);border-radius:7px;
+  padding:6px 10px;box-shadow:var(--shadow-sm);
+}
+.curve{stroke-dasharray:620;stroke-dashoffset:620;animation:draw 1.8s .25s cubic-bezier(.3,.6,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.area{opacity:0;animation:fadein 1s 1.4s forwards}
+@keyframes fadein{to{opacity:1}}
+.hero-foot{margin-top:32px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--faint);font-size:12px;letter-spacing:.04em}
+.hero-foot .dotline{display:flex;gap:18px;flex-wrap:wrap}
+
+/* 三个目标 */
+.goal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:20px 0 0}
+.goal{padding:24px 26px 26px 0;border-right:1px solid var(--line)}
+.goal:last-child{border-right:0;padding-right:0}
+.goal:nth-child(2){padding-left:26px}
+.goal:nth-child(3){padding-left:26px}
+.goal-idx{font-family:var(--font-serif);font-size:13px;color:var(--rust);letter-spacing:.08em}
+.goal h3{font-family:var(--font-serif);font-size:20px;font-weight:600;margin:8px 0 6px}
+.goal p{font-size:13.5px;line-height:1.75;color:var(--muted)}
+
+/* 学习地图 */
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin:64px 0 22px}
+.section-head h2{font-family:var(--font-serif);font-size:32px;font-weight:600;margin-top:10px;letter-spacing:.01em}
+.section-head .head-note{font-size:12.5px;color:var(--faint);max-width:250px;text-align:right;line-height:1.7;padding-bottom:6px}
+.road-list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(251,248,241,.55);box-shadow:var(--shadow-sm)}
+.road-item{
+  display:grid;grid-template-columns:58px 1fr auto;gap:18px;align-items:center;
+  padding:19px 22px;border-bottom:1px solid var(--line);
+  transition:background .2s,transform .2s;position:relative;
+}
+.road-item:last-child{border-bottom:0}
+.road-item:hover{background:var(--paper-hi)}
+.road-item:hover .road-arrow{transform:translateX(3px);color:var(--rust)}
+.road-num{font-family:var(--font-serif);font-size:23px;color:var(--faint);line-height:1}
+.road-body h3{font-size:16.5px;font-weight:600;letter-spacing:.01em;display:flex;align-items:center;gap:9px}
+.road-body p{font-size:13px;color:var(--muted);margin-top:3px;line-height:1.6}
+.road-tag{font-size:9.5px;font-weight:600;letter-spacing:.1em;color:var(--rust);border:1px solid var(--rust-tint);background:var(--rust-tint);border-radius:4px;padding:1px 6px;line-height:1.5}
+.road-side{display:flex;align-items:center;gap:16px}
+.road-time{font-family:var(--font-mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em}
+.road-state{font-size:11px;color:var(--faint);min-width:56px;text-align:right}
+.road-arrow{font-family:var(--font-serif);color:var(--faint);transition:transform .2s,color .2s}
+.road-item.done .road-num,.road-item.done .road-state{color:var(--sage)}
+.road-item.done .road-num::after{content:" ✓";font-size:13px}
+.road-item.current{background:linear-gradient(90deg, rgba(175,81,41,.055), rgba(175,81,41,0) 55%)}
+.road-item.current .road-num{color:var(--rust)}
+.road-item.current .road-state{color:var(--rust);font-weight:600}
+.road-item.current .road-body h3::after{content:"建议从这里开始";font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--rust);border:1px solid rgba(175,81,41,.35);border-radius:4px;padding:1px 7px}
+
+/* 三日/五日安排 */
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.day-card{padding:18px 18px 20px;border:1px solid var(--line);border-radius:12px;background:rgba(251,248,241,.5)}
+.day-card .d-label{font-family:var(--font-serif);font-size:11.5px;letter-spacing:.12em;color:var(--rust);text-transform:uppercase}
+.day-card .d-title{font-size:14.5px;font-weight:600;margin-top:8px;line-height:1.5}
+.day-card p{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.65}
+.howto{margin-top:56px;padding:26px 28px;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(135deg,#FBF7ED,#F5EEE0)}
+.howto h3{font-family:var(--font-serif);font-size:20px;margin-bottom:10px}
+.howto ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:how}
+.howto li{position:relative;padding-left:30px;font-size:14px;color:var(--ink-2);line-height:1.75;counter-increment:how}
+.howto li::before{content:counter(how,decimal-leading-zero);position:absolute;left:0;top:1px;font-family:var(--font-mono);font-size:10.5px;color:var(--rust);letter-spacing:.06em}
+.foot{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--faint);letter-spacing:.04em}
+
+/* ============ 关卡页头 ============ */
+.module-head{position:relative;padding:14px 0 6px}
+.ghost-num{
+  position:absolute;right:-6px;top:-28px;font-family:var(--font-serif);font-size:150px;line-height:1;
+  color:rgba(30,42,56,.05);user-select:none;pointer-events:none;letter-spacing:-.02em;
+}
+.module-head h1{font-family:var(--font-serif);font-size:clamp(38px,4.6vw,50px);font-weight:600;line-height:1.25;margin:16px 0 0;letter-spacing:.01em}
+.module-head .lead{margin-top:16px;max-width:660px}
+.module-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:11.5px;color:var(--faint);letter-spacing:.05em}
+.module-meta span{display:inline-flex;align-items:center;gap:7px}
+.module-meta span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.module-head::after{content:"";display:block;border-bottom:1px solid var(--line);margin-top:26px}
+
+/* ============ 代码块 ============ */
+.codeblock{margin:22px 0;border-radius:12px;overflow:hidden;background:var(--code);border:1px solid #0D151D;box-shadow:0 24px 50px -38px rgba(12,20,28,.8)}
+.code-head{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--code-2);border-bottom:1px solid rgba(255,255,255,.06);
+}
+.code-mark{width:6px;height:6px;background:var(--rust);border-radius:1px;flex:0 0 auto}
+.code-file{font-family:var(--font-mono);font-size:11px;color:#94A2B0;letter-spacing:.03em}
+.copy-btn{margin-left:auto;font-size:10.5px;letter-spacing:.06em;color:#8A99A8;padding:3px 8px;border:1px solid rgba(255,255,255,.12);border-radius:5px;transition:.2s}
+.copy-btn:hover{color:#E9E2D2;border-color:rgba(255,255,255,.3)}
+.codeblock pre{margin:0;padding:18px 20px 20px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.8;color:var(--code-fg);tab-size:4}
+.codeblock pre code{font-family:inherit;font-size:inherit;background:none;border:0;padding:0;white-space:pre;color:inherit}
+.tok-com{color:#71808F;font-style:italic}
+.tok-str{color:#A9C79F}
+.tok-pp{color:#C6A15E}
+.tok-type{color:#8FB9CE}
+.tok-kw{color:#E4B26E}
+.tok-num{color:#D8A69C}
+.tok-fn{color:#E8D9AC}
+.codeblock::-webkit-scrollbar,pre::-webkit-scrollbar{height:8px;width:8px}
+.codeblock pre::-webkit-scrollbar-thumb{background:#3A4754;border-radius:99px}
+.codeblock pre::-webkit-scrollbar-track{background:transparent}
+
+/* ============ 检验题 ============ */
+.quiz{
+  margin:26px 0;padding:23px 25px 21px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);box-shadow:var(--shadow-sm);
+}
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:11px}
+.quiz-label{font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--rust);text-transform:uppercase}
+.quiz-state{font-size:10.5px;color:var(--faint);letter-spacing:.06em}
+.quiz.solved .quiz-state{color:var(--sage)}
+.quiz-q{font-size:15.5px;font-weight:600;line-height:1.75}
+.quiz-q code{font-size:.9em;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;padding:1px 5px}
+.options{display:grid;gap:8px;margin-top:15px}
+.opt{
+  display:block;width:100%;text-align:left;padding:11px 15px;
+  border:1px solid var(--line);border-radius:8px;background:#FCF9F2;
+  font-size:14px;line-height:1.7;color:var(--ink-2);
+  transition:border-color .16s,background .16s,transform .16s;
+}
+.opt:hover{border-color:var(--line-2);background:var(--paper-hi);transform:translateX(2px)}
+.opt code{font-size:.9em;background:#EFE6D4;border-radius:4px;padding:0 5px}
+.opt.correct{border-color:var(--sage);background:var(--sage-tint);color:var(--ink);font-weight:500}
+.opt.correct::after{content:" ✓";color:var(--sage);font-weight:700}
+.opt.wrong{border-color:#B4523F;background:#F5E1DA;animation:shake .34s}
+.opt.wrong::after{content:" ×";color:#B4523F;font-weight:700}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+.quiz-fb{margin-top:13px;font-size:13.5px;line-height:1.75;color:var(--muted);display:none}
+.quiz-fb.show{display:block;animation:rise .3s ease both}
+.quiz-fb .fb-ok{color:var(--sage);font-weight:600;margin-right:4px}
+.quiz-fb .fb-no{color:#B4523F;font-weight:600;margin-right:4px}
+.quiz.solved{background:linear-gradient(180deg,#FBF8F1,#F7F4EA)}
+.quiz.solved .opt:not(.correct){opacity:.55}
+.quiz.solved .opt{cursor:default;transform:none}
+
+/* ============ 实验台 ============ */
+.lab{
+  margin:28px 0;padding:24px 26px 26px;
+  border:1px solid var(--line-2);border-radius:17px;
+  background:
+    linear-gradient(rgba(255,253,247,.72),rgba(255,253,247,.72)),
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(30,42,56,.035) 27px 28px),
+    linear-gradient(135deg,#F9F4E7,#F2EBDC);
+  box-shadow:var(--shadow-lg);
+}
+.lab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-tag{
+  font-size:9.5px;font-weight:700;letter-spacing:.18em;color:var(--rust);
+  background:var(--rust-tint);border:1px solid rgba(175,81,41,.18);border-radius:4px;padding:3px 8px;
+}
+.lab-head h3{font-family:var(--font-serif);font-size:20px;font-weight:600;letter-spacing:.01em}
+.lab-sub{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.7}
+.lab-body{margin-top:20px}
+.lab-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.lab-log{margin-top:16px;border-top:1px dashed var(--line-2);padding-top:12px;display:flex;flex-direction:column;gap:6px;min-height:10px}
+.log-line{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);line-height:1.7;animation:rise .3s ease both}
+.log-line b{color:var(--rust);font-weight:600}
+.log-line .ok{color:var(--sage)}
+
+/* ============ 收尾 ============ */
+.complete-bar{
+  margin-top:58px;padding-top:26px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.complete-copy{display:flex;flex-direction:column;gap:2px}
+.complete-copy b{font-size:13.5px;letter-spacing:.02em}
+.complete-copy span{font-size:11.5px;color:var(--faint);line-height:1.6}
+.complete-bar.done .complete-copy b{color:var(--sage)}
+.complete-bar .btn{min-width:168px}
+
+/* ============ 手机顶栏 ============ */
+.mobile-top{display:none;position:fixed;top:0;left:0;right:0;z-index:60;height:56px;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:rgba(248,243,232,.94);backdrop-filter:blur(10px)}
+.mobile-top .m-mark{width:30px;height:30px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--font-serif);font-style:italic;font-size:16px}
+.mobile-top .m-title{font-size:12.5px;font-weight:600;letter-spacing:.05em}
+.mobile-top .menu-btn{margin-left:auto;width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:9px;font-size:16px;line-height:1}
+.scrim{position:fixed;inset:0;background:rgba(24,32,42,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:45}
+.scrim.show{opacity:1;pointer-events:auto}
+
+/* ============ Toast ============ */
+.toast{
+  position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);
+  background:var(--ink);color:#F5ECDA;font-size:13px;letter-spacing:.02em;
+  padding:11px 20px;border-radius:9px;box-shadow:0 20px 40px -18px rgba(20,30,40,.7);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9998;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ 响应式 ============ */
+@media (max-width:1120px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.3,1)}
+  .sidebar.open{transform:none;box-shadow:20px 0 60px -30px rgba(20,30,40,.5)}
+  .main{margin-left:0;padding-top:56px}
+  .mobile-top{display:flex}
+  .view-inner{padding:42px 30px 84px}
+  .hero{min-height:0;padding-top:14px}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  .hero-art{max-width:440px;margin:0 auto;width:100%}
+  .goal-grid{grid-template-columns:1fr;border-bottom:0}
+  .goal{border-right:0;border-bottom:1px solid var(--line);padding:18px 0 20px!important}
+  .goal:last-child{border-bottom:0}
+  .days{grid-template-columns:1fr 1fr}
+  .section-head{flex-direction:column;align-items:flex-start;gap:8px}
+  .section-head .head-note{text-align:left;max-width:none}
+}
+@media (max-width:680px){
+  body{font-size:15.5px}
+  .view-inner{padding:32px 20px 70px}
+  .hero-copy h1 .h1-main{font-size:52px}
+  .hero-copy h1 .h1-sub{font-size:23px}
+  .section-head h2{font-size:27px}
+  .road-item{grid-template-columns:40px 1fr;gap:12px;padding:16px 16px}
+  .road-side{grid-column:2;justify-content:flex-start;gap:14px;margin-top:-2px}
+  .road-num{font-size:18px}
+  .days{grid-template-columns:1fr}
+  .module-head h1{font-size:34px}
+  .ghost-num{font-size:95px;top:-10px;right:0}
+  .sec-title h2{font-size:22px}
+  .lead{font-size:16px}
+  .quiz{padding:18px 17px}
+  .lab{padding:18px 16px 20px}
+  .complete-bar{align-items:flex-start;flex-direction:column}
+  .complete-bar .btn{width:100%}
+  .codeblock pre{font-size:12px;padding:15px 15px}
+  .plot-chip{left:12px;bottom:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+
+/* ============ 内容组件（关卡内） ============ */
+.clean-list{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
+.clean-list li{position:relative;padding-left:24px;font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+.clean-list li::before{content:"";position:absolute;left:3px;top:.72em;width:6px;height:6px;background:var(--rust);border-radius:1px;transform:rotate(45deg)}
+.clean-list b{color:var(--ink);font-weight:600}
+.note.warn{border-left-color:#A64430;background:linear-gradient(90deg,#F9EDE5,#F6E9DF)}
+.note.warn .note-tag{color:#A64430}
+.note p + p{margin-top:8px}
+.note .note-list{display:grid;gap:6px}
+.note .note-list p{padding-left:14px;position:relative}
+.note .note-list p::before{content:"·";position:absolute;left:0;color:var(--rust);font-weight:700}
+.mini-code{
+  margin:14px 0 4px;padding:14px 16px;background:var(--code);color:var(--code-fg);
+  border-radius:9px;font-family:var(--font-mono);font-size:12.5px;line-height:1.8;
+  overflow-x:auto;white-space:pre;border:1px solid #0D151D;
+}
+.mini-code code{font-family:inherit;background:none;border:0;padding:0}
+.lab-hint{font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding-left:8px;padding-right:8px}
+.btn.ghost:hover{background:transparent;border-color:transparent;color:var(--rust);box-shadow:none;transform:none}
+.note code,.clean-list code,.prose code,.quiz-q code,.lab-sub code{white-space:nowrap}
+
+/* 函数解剖 */
+.anatomy{
+  display:grid;grid-template-columns:1.18fr .82fr;margin:20px 0;border-radius:14px;overflow:hidden;
+  border:1px solid var(--line-2);box-shadow:var(--shadow-sm);background:var(--code);
+}
+.anatomy-code{
+  margin:0;padding:22px 22px 24px;color:var(--code-fg);font-family:var(--font-mono);
+  font-size:13.2px;line-height:2.05;overflow-x:auto;background:var(--code);white-space:pre;
+}
+.anatomy-code .tok-com{color:#71808F}
+.hot{
+  cursor:pointer;border-radius:4px;padding:1px 2px;margin:0 -1px;
+  border-bottom:1px dashed rgba(233,226,210,.32);transition:background .16s,border-color .16s;
+}
+.hot:hover{background:rgba(175,81,41,.3)}
+.hot.active{background:rgba(175,81,41,.42);border-bottom-color:#E3A17F;color:#FFF9EB}
+.anatomy-panel{padding:24px 22px;background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:9px}
+.ap-label{font-size:9.5px;letter-spacing:.18em;color:var(--rust);font-weight:700}
+.anatomy-panel h4{font-family:var(--font-serif);font-size:21px;font-weight:600}
+.anatomy-panel p{font-size:13px;color:var(--muted);line-height:1.8}
+.anatomy-panel .ap-hint{font-size:11px;color:var(--faint);margin-top:6px;border-top:1px dashed var(--line);padding-top:9px}
+@media(max-width:760px){
+  .anatomy{grid-template-columns:1fr}
+  .anatomy-panel{border-left:0;border-top:1px solid var(--line);min-height:150px}
+}
+
+/* M1 实验台 */
+.m1-stage{
+  display:grid;grid-template-columns:1fr auto 1fr;gap:22px;align-items:center;
+  padding:18px 4px 6px;
+}
+.m1-inputs{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.arg{display:flex;align-items:center;gap:10px}
+.arg-label{font-family:var(--font-serif);font-style:italic;font-size:19px;color:var(--muted);min-width:16px}
+.stepper{
+  display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:9px;
+  background:var(--paper-hi);overflow:hidden;
+}
+.stepper button{width:30px;height:36px;display:grid;place-items:center;font-size:16px;color:var(--muted);transition:.15s}
+.stepper button:hover{background:var(--rust-tint);color:var(--rust)}
+.stepper input{
+  width:46px;height:36px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);
+  background:transparent;text-align:center;font-family:var(--font-mono);font-size:15px;color:var(--ink);
+  -moz-appearance:textfield;
+}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.m1-machine{
+  width:132px;height:132px;border-radius:23px;background:var(--ink);color:#F3E9D7;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  box-shadow:0 22px 40px -24px rgba(24,34,46,.75), inset 0 1px 0 rgba(255,255,255,.1);
+  position:relative;transition:transform .3s, box-shadow .3s;
+}
+.m1-machine::before{content:"";position:absolute;top:12px;width:22px;height:2px;background:var(--rust);border-radius:2px;opacity:.8}
+.m1-machine .m1-name{font-family:var(--font-serif);font-size:27px;font-style:italic;letter-spacing:.02em}
+.m1-machine .m1-sub{font-family:var(--font-mono);font-size:9.5px;color:#93A1AE;letter-spacing:.04em}
+.m1-machine.working{transform:scale(1.045);box-shadow:0 22px 46px -20px rgba(24,34,46,.85), inset 0 0 0 1px rgba(175,81,41,.7)}
+.m1-machine.working::before{animation:gear 1s linear infinite}
+@keyframes gear{0%,100%{opacity:.4}50%{opacity:1;width:36px}}
+.m1-output{display:flex;flex-direction:column;align-items:center;gap:2px;justify-self:end;min-width:96px}
+.m1-out-label{font-size:9px;letter-spacing:.2em;color:var(--faint)}
+.m1-output b{font-family:var(--font-serif);font-size:52px;line-height:1.15;color:var(--rust);font-weight:600}
+.m1-output b.pop{animation:pop .4s cubic-bezier(.2,.7,.3,1)}
+@keyframes pop{0%{transform:scale(.75);opacity:.2}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+@media(max-width:720px){
+  .m1-stage{grid-template-columns:1fr auto;grid-template-areas:"inputs machine" "out out";gap:16px}
+  .m1-inputs{grid-area:inputs}
+  .m1-machine{grid-area:machine;width:110px;height:110px;border-radius:19px}
+  .m1-output{grid-area:out;flex-direction:row;justify-self:start;align-items:baseline;gap:10px;margin-top:2px}
+  .m1-output b{font-size:38px}
+}
+
+/* M2 frames */
+.frames{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:stretch}
+.frame{
+  border:1px solid var(--line-2);border-radius:12px;padding:13px 15px 14px;
+  background:#FCF9F2;min-height:156px;display:flex;flex-direction:column;
+}
+.frame.callee{background:#F6EBD9;border-style:dashed;transition:opacity .32s,transform .32s}
+.frame.callee.hidden{opacity:0;transform:translateY(10px) scale(.97);pointer-events:none}
+.frame-head{
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.03em;color:var(--muted);
+  display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-bottom:9px;white-space:nowrap;
+}
+.frame-head .dot{width:6px;height:6px;border-radius:50%;background:var(--sage);flex:0 0 auto}
+.frame-head .rust-dot{background:var(--rust)}
+.var-row{display:flex;align-items:center;gap:10px;margin-top:17px}
+.var-box{
+  display:inline-flex;align-items:baseline;gap:8px;border:1px solid var(--line-2);border-radius:8px;
+  background:#fff;padding:6px 12px;font-family:var(--font-mono);font-size:12px;transition:.25s;
+}
+.var-box b{font-size:20px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.var-box .v-label{color:var(--muted)}
+.var-box.copy{border-color:rgba(175,81,41,.5);background:#FFF8EF}
+.var-box.pulse{animation:pop .35s ease}
+.var-note{font-size:9px;letter-spacing:.1em;color:var(--faint)}
+.copy-note{color:var(--rust)}
+.frame-foot{margin-top:auto;font-size:11px;color:var(--faint);line-height:1.6;padding-top:14px}
+.frame-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--rust);font-size:9px;letter-spacing:.11em}
+.frame-arrow i{font-style:normal;font-size:18px;animation:nudge 1.7s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media(max-width:720px){
+  .frames{grid-template-columns:1fr;gap:7px}
+  .frame-arrow{flex-direction:row;justify-content:flex-start;padding-left:10px;gap:7px}
+  .frame-arrow i{transform:rotate(90deg);animation:none}
+  .frame{min-height:0}
+}
+
+/* M3 返回值 */
+.return-demo{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:stretch}
+.trace-code{
+  background:var(--code);border-radius:12px;padding:14px 4px 14px 0;
+  font-family:var(--font-mono);font-size:12.5px;line-height:1.95;color:#C3CBD4;
+  overflow-x:auto;border:1px solid #0D151D;
+}
+.cl{
+  display:flex;gap:14px;padding:2px 14px 2px 12px;border-left:2px solid transparent;
+  white-space:pre;transition:background .18s,color .18s,border-color .18s;
+}
+.cl .ln{width:15px;text-align:right;color:#5D6C7B;font-size:10.5px;flex:0 0 auto;user-select:none}
+.cl.active{background:rgba(175,81,41,.24);border-left-color:#D07A4F;color:#FFF3DD}
+.cl.active .ln{color:#D99A7B}
+.return-side{display:flex;flex-direction:column;gap:12px;justify-content:center;padding:6px 2px}
+.range-row{display:flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.range-row b{font-size:17px;color:var(--rust);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.range-row input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:3px;background:var(--line-2);border-radius:99px;outline:none}
+.range-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--rust);border:3px solid var(--paper-hi);box-shadow:0 0 0 1px var(--rust);cursor:grab}
+.return-out{display:flex;align-items:baseline;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#FCF9F2}
+.return-out .ro-label{font-size:9.5px;letter-spacing:.16em;color:var(--faint)}
+.return-out b{font-family:var(--font-serif);font-size:38px;line-height:1;color:var(--rust)}
+.return-out b.pop{animation:pop .35s ease}
+.return-trace{font-size:11.5px;line-height:1.75;color:var(--muted);font-family:var(--font-mono);border-left:2px solid var(--line);padding-left:10px}
+@media(max-width:760px){.return-demo{grid-template-columns:1fr}}
+
+.compile-box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px;margin:20px 0}
+.compile-head{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.compile-head::before{content:"";width:6px;height:6px;border-radius:1px;background:var(--rust)}
+.compile-box .mini-code{margin:10px 0 12px}
+[hidden]{display:none!important}
+.compile-error{
+  margin-top:12px;background:#2A1715;border:1px solid #5A2C25;border-radius:8px;
+  padding:12px 14px;font-family:var(--font-mono);font-size:11.5px;line-height:1.8;color:#F2B9A7;
+}
+.compile-error span{color:#B58D82;font-family:var(--font-sans);font-size:11.5px}
+.compile-error.ok{background:#18251D;border-color:#2F4937;color:#B7D3BC}
+.compile-error.ok span{color:#8FAF96}
+.void-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.void-card{border:1px solid var(--line);border-radius:11px;padding:15px 16px;background:#FCF9F2}
+.void-card .vc-tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;color:var(--rust);font-weight:600}
+.void-card h4{font-family:var(--font-serif);font-size:17px;margin:6px 0 4px;font-weight:600}
+.void-card p{font-size:12.5px;color:var(--muted);line-height:1.7}
+@media(max-width:680px){.void-grid{grid-template-columns:1fr}}
+
+/* M4 作用域 */
+.scope-demo{display:grid;grid-template-columns:1.08fr .92fr;gap:16px;align-items:start}
+.scope-side{display:flex;flex-direction:column;gap:12px}
+.rooms{border:1px dashed var(--line-2);border-radius:11px;padding:12px;background:#FDFAF3;min-height:190px;position:relative}
+.room{border:1px dashed #CBBFA6;border-radius:9px;padding:30px 12px 12px;position:relative;background:rgba(255,253,247,.55);transition:opacity .3s,border-color .3s}
+.room .room-label{position:absolute;top:7px;left:12px;font-family:var(--font-mono);font-size:9.5px;color:var(--faint);letter-spacing:.04em}
+.room.inner{margin-top:12px;margin-left:20px;border-color:#D8C9AE;min-height:92px}
+.room.inner.unborn{opacity:.32}
+.room.inner.closed{border-style:dotted;opacity:.55;background:transparent}
+.var-chip{
+  display:inline-flex;align-items:baseline;gap:7px;margin:2px 6px 2px 0;
+  border:1px solid var(--line-2);background:#fff;border-radius:7px;padding:4px 10px;
+  font-family:var(--font-mono);font-size:11px;transition:opacity .25s,transform .25s;
+}
+.var-chip b{font-size:14px;color:var(--ink)}
+.var-chip i{font-style:normal;color:var(--muted)}
+.var-chip.a{border-color:var(--sage);color:var(--sage)}
+.var-chip.b{border-color:#C98F6B;color:#A55C33}
+.var-chip.off{opacity:0;transform:translateY(4px);pointer-events:none}
+.chip-slot{height:30px;display:flex;align-items:center}
+.gone-mark{
+  position:absolute;right:10px;top:7px;font-size:9.5px;letter-spacing:.08em;color:#B4523F;
+  opacity:0;transition:opacity .3s;
+}
+.room.inner.closed .gone-mark{opacity:1}
+.scope-console{
+  background:var(--ink);color:#E9E2D2;border-radius:8px;padding:9px 12px;
+  font-family:var(--font-mono);font-size:11.5px;min-height:40px;line-height:1.6;
+  transition:background .25s;
+}
+.scope-console.error{background:#3B1F1B;color:#F0C9BE}
+.scope-msg{font-size:12.5px;color:var(--muted);line-height:1.75;min-height:44px}
+.step-dots{display:flex;gap:5px;margin-left:auto}
+.step-dot{width:5px;height:5px;border-radius:50%;background:var(--line-2);transition:.2s}
+.step-dot.on{background:var(--rust);transform:scale(1.25)}
+@media(max-width:760px){.scope-demo{grid-template-columns:1fr}.step-dots{display:none}}
+
+/* M5 构建 */
+.build-files{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file-card{border:1px solid var(--line);border-radius:10px;background:#FCF9F2;padding:12px 14px;transition:background .3s,border-color .3s}
+.file-card.full{grid-column:1/-1}
+.fc-head{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+.file-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.file-dot.def{background:var(--rust)}
+.file-dot.cppmain{background:var(--sage)}
+.fc-tag{margin-left:auto;font-size:9px;letter-spacing:.07em;color:var(--faint)}
+.fc-code{
+  margin:9px 0 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.8;color:var(--ink-2);
+  white-space:pre-wrap;overflow-x:auto;background:#F4EDDF;border-radius:6px;padding:9px 11px;transition:.3s;
+}
+.fc-note{font-size:10.5px;color:var(--faint);margin-top:8px;line-height:1.6}
+.file-card.removed{background:#F5E8E1;border-color:#D9B7A9}
+.file-card.removed .fc-code{color:#A08377;text-decoration:line-through;background:#EFE2DA}
+.build-toggle{display:flex;align-items:center;gap:16px;margin:15px 0;flex-wrap:wrap}
+.switch{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch-track{width:34px;height:19px;border-radius:99px;background:var(--line-2);position:relative;transition:.25s;flex:0 0 auto}
+.switch-track i{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .switch-track{background:var(--sage)}
+.switch input:checked + .switch-track i{transform:translateX(15px)}
+.pipeline{display:flex;align-items:center;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+.pnode{
+  flex:1;min-width:118px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;
+  background:#FCF9F2;display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--muted);transition:.25s;
+}
+.pnode b{width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;font-weight:500;flex:0 0 auto}
+.pnode.active{border-color:var(--rust);color:var(--ink);background:var(--rust-tint)}
+.pnode.done{border-color:var(--sage);color:var(--sage);background:var(--sage-tint)}
+.pnode.done b{border-color:var(--sage);background:var(--sage);color:#fff}
+.pnode.fail{border-color:#B4523F;color:#A64430;background:#F5E1DA}
+.parrow{color:var(--faint);font-size:13px}
+.terminal{
+  margin-top:13px;background:var(--code);border-radius:10px;padding:13px 16px;min-height:100px;
+  font-family:var(--font-mono);font-size:11.5px;line-height:1.9;color:#C8D2DC;border:1px solid #0D151D;
+}
+.term-line{animation:rise .3s ease both}
+.term-line.ok{color:#A9C79F}
+.term-line.err{color:#E8A08D}
+.term-line.dim{color:#71808F}
+.term-line .hl{color:#E4B26E}
+@media(max-width:680px){.build-files{grid-template-columns:1fr}.file-card.full{grid-column:auto}.parrow{display:none}}
+
+/* M6 重载 */
+.overload-input{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.overload-input label{font-size:11px;letter-spacing:.1em;color:var(--faint)}
+.overload-input select,.overload-input input{
+  border:1px solid var(--line-2);border-radius:8px;background:var(--paper-hi);
+  padding:8px 10px;font-size:13px;font-family:var(--font-mono);
+}
+.overload-input select{color:var(--ink-2)}
+.overload-input input{width:130px}
+.machines{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.machine-card{
+  border:1px solid var(--line);border-radius:11px;background:#FCF9F2;padding:15px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;transition:.25s;text-align:center;
+}
+.mc-name{font-family:var(--font-serif);font-style:italic;font-size:20px;color:var(--ink)}
+.mc-params{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.mc-out{font-family:var(--font-mono);font-size:11px;color:var(--rust);height:17px;line-height:17px}
+.machine-card.active{border-color:var(--rust);background:#FFF7EC;box-shadow:0 10px 26px -18px rgba(140,61,29,.55);transform:translateY(-2px)}
+.machine-card.dim{opacity:.42}
+@media(max-width:680px){.machines{grid-template-columns:1fr}}
+
+/* M7 实战 */
+.task-card{margin:22px 0;border:1px solid var(--line-2);border-radius:14px;background:linear-gradient(135deg,#FBF6EA,#F6EFDF);overflow:hidden;box-shadow:var(--shadow-sm)}
+.task-head{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(255,253,247,.55)}
+.task-head span{font-size:9.5px;letter-spacing:.14em;color:var(--rust);font-weight:700}
+.task-head b{font-family:var(--font-serif);font-size:17px;font-weight:600}
+.task-body{padding:16px 20px;display:grid;gap:8px}
+.task-line{display:flex;gap:14px;align-items:baseline;font-size:13px;color:var(--ink-2)}
+.task-line .t-label{width:38px;flex:0 0 auto;font-size:9.5px;letter-spacing:.1em;color:var(--faint)}
+.task-line code{font-size:12px;background:#EFE6D4;border-radius:4px;padding:1px 6px}
+.task-sample{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.task-sample div{background:#FFFCF5;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.task-sample span{display:block;font-size:9px;letter-spacing:.1em;color:var(--faint);margin-bottom:3px}
+.task-sample code{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);white-space:nowrap;overflow-x:auto;display:block}
+@media(max-width:620px){.task-sample{grid-template-columns:1fr}}
+
+.duty-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.duty{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:rgba(251,248,241,.55);display:flex;gap:12px;align-items:baseline}
+.duty b{font-family:var(--font-mono);font-size:11.5px;color:var(--rust);white-space:nowrap;font-weight:600}
+.duty span{font-size:12.5px;color:var(--muted);line-height:1.65}
+@media(max-width:620px){.duty-grid{grid-template-columns:1fr}}
+
+.builder{margin:26px 0;border:1px solid var(--line-2);border-radius:16px;background:linear-gradient(180deg,#FCF8EF,#F7F1E3);box-shadow:var(--shadow-lg);padding:22px 22px 24px}
+.builder-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.builder-head h3{font-family:var(--font-serif);font-size:21px;font-weight:600;margin-top:8px}
+.builder-hint{font-size:11.5px;color:var(--faint);max-width:260px;line-height:1.7;text-align:right;padding-top:5px}
+.builder-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.dataset{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tool-label{font-size:9px;letter-spacing:.13em;color:var(--faint);text-transform:uppercase}
+.chip{font-size:11.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted);transition:.18s;background:transparent}
+.chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#F7F0E1}
+.input-strip{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#F4EDDF;border:1px solid var(--line);border-radius:8px;margin:4px 0 14px}
+.input-strip code{font-family:var(--font-mono);font-size:11.8px;letter-spacing:.05em;color:var(--ink);white-space:nowrap;overflow-x:auto;display:block}
+.fn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fn-card{border:1px solid var(--line);border-radius:11px;background:#FCF9F2;overflow:hidden;transition:border-color .25s,box-shadow .25s}
+.fn-card.pass{border-color:var(--sage);box-shadow:0 8px 24px -20px rgba(92,113,96,.6)}
+.fn-card.fail{border-color:#CE8F7B}
+.fn2-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid var(--line);background:rgba(255,253,247,.6)}
+.fn2-head .fn-name{font-family:var(--font-mono);font-size:11px;color:var(--ink);font-weight:600}
+.fn2-head .fn-sign{font-family:var(--font-mono);font-size:9.5px;color:var(--faint);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-status{font-size:9px;letter-spacing:.08em;color:var(--faint);white-space:nowrap;flex:0 0 auto}
+.fn-status.pass{color:var(--sage)}
+.fn-status.fail{color:#B4523F}
+.fn-code{padding:10px 13px 11px;font-family:var(--font-mono);font-size:11.3px;line-height:2.05;color:var(--ink-2);overflow-x:auto;white-space:nowrap}
+.fl{white-space:pre}
+.fl.indent{padding-left:18px}
+.fl.indent2{padding-left:36px}
+.fl .kw{color:var(--rust-deep);font-weight:600}
+select.blank{
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background-color:#FFF7EA;border:1px dashed rgba(175,81,41,.55);border-radius:5px;
+  color:var(--rust);font-family:var(--font-mono);font-size:11px;
+  padding:1px 19px 1px 6px;line-height:1.5;vertical-align:1px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M1 1l3 3 3-3' stroke='%23AF5129' fill='none' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 5px center;
+}
+select.blank:hover{border-style:solid;background-color:#FCEDDC}
+select.blank:focus{border-style:solid;outline:none;box-shadow:0 0 0 2px rgba(175,81,41,.16)}
+select.blank.filled{border-style:solid;background-color:#F8E9D7}
+select.blank.wide{padding-right:22px}
+.console{margin-top:16px;border-radius:11px;overflow:hidden;border:1px solid #0D151D;background:var(--code);box-shadow:0 20px 40px -34px rgba(12,20,28,.9)}
+.console-head{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--code-2);color:#94A2B0;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.06)}
+.score-pill{font-family:var(--font-mono);color:#E4B26E;border:1px solid rgba(228,178,110,.3);border-radius:99px;padding:2px 9px;font-size:9.5px;letter-spacing:.05em}
+.score-pill.pass{color:#A9C79F;border-color:rgba(169,199,159,.4)}
+.console-body{padding:13px 16px 11px;font-family:var(--font-mono);font-size:11.5px;line-height:1.95;color:#C8D2DC;min-height:116px}
+.c-line{display:flex;justify-content:space-between;gap:18px;animation:rise .25s ease both}
+.c-line .ok{color:#A9C79F}
+.c-line .bad{color:#E8A08D}
+.c-line.dim{color:#71808F}
+.c-line .cv{color:#E9E2D2}
+.console-hints{padding:0 16px 14px;font-size:11px;color:#B9AE9B;line-height:1.75}
+.console-hints p{margin:4px 0;padding-left:15px;position:relative}
+.console-hints p::before{content:"→";position:absolute;left:0;color:#D07A4F}
+.console-hints p.good::before{content:"✓";color:#A9C79F}
+@media(max-width:760px){.fn-grid{grid-template-columns:1fr}.builder{padding:16px 14px 18px}.builder-hint{text-align:left}}
+
+/* 参考解 */
+.solution{margin:22px 0;border:1px solid var(--line);border-radius:12px;background:rgba(251,248,241,.6)}
+.solution summary{
+  padding:15px 20px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;
+  font-size:13.5px;font-weight:600;color:var(--ink);
+}
+.solution summary::-webkit-details-marker{display:none}
+.solution summary::after{content:"展开 +";font-size:10px;letter-spacing:.08em;color:var(--rust);font-weight:500}
+.solution[open] summary::after{content:"收起 −"}
+.solution-body{padding:0 20px 20px}
+.solution-body .codeblock{margin-top:4px}
+.solution-body .sol-note{font-size:12px;color:var(--muted);line-height:1.75;margin-top:10px}
+.solution-body .sol-note b{color:var(--ink-2)}
+
+/* 验收 / 证书 / 词表 */
+.accept-list{display:grid;gap:16px;margin:24px 0}
+.accept-card{border:1px solid var(--line-2);border-radius:14px;background:var(--card);box-shadow:var(--shadow-sm);padding:22px 24px}
+.accept-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.accept-num{font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;color:var(--rust)}
+.accept-status{font-size:10px;letter-spacing:.08em;color:var(--faint);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.accept-status.pass{color:var(--sage);border-color:rgba(92,113,96,.4);background:var(--sage-tint)}
+.accept-card h3{font-family:var(--font-serif);font-size:20px;font-weight:600;line-height:1.55;margin:10px 0 6px}
+.accept-card > p{font-size:13.5px;color:var(--muted);line-height:1.8}
+.accept-card .quiz{margin:15px 0 0;box-shadow:none;background:#FCF9F2;padding:18px 18px 16px}
+.cert-gate{
+  margin:32px 0 14px;border:1px dashed var(--line-2);border-radius:12px;background:rgba(251,248,241,.55);
+  padding:20px 24px;display:flex;align-items:center;gap:16px;
+}
+.cert-gate .cg-icon{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;
+  font-family:var(--font-serif);font-style:italic;font-size:19px;color:var(--faint);flex:0 0 auto;
+}
+.cert-gate b{display:block;font-size:13.5px;margin-bottom:2px}
+.cert-gate span{font-size:12px;color:var(--muted);line-height:1.7}
+.cert-wrap{margin:30px 0}
+.cert{
+  position:relative;border:1px solid var(--line-2);border-radius:5px;padding:38px 40px 32px;
+  background:
+    radial-gradient(700px 300px at 85% -20%, rgba(255,252,244,.9), rgba(255,252,244,0) 60%),
+    linear-gradient(135deg,#FAF5E9,#F4EDDD);
+  box-shadow:0 30px 60px -45px rgba(30,42,56,.6);
+}
+.cert::before{content:"";position:absolute;inset:9px;border:1px solid rgba(30,42,56,.16);border-radius:2px;pointer-events:none}
+.cert::after{content:"";position:absolute;inset:13px;border:1px solid rgba(175,81,41,.22);border-radius:1px;pointer-events:none}
+.cert-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.cert-kicker{font-size:9px;letter-spacing:.24em;color:var(--muted)}
+.cert-seal{
+  width:54px;height:54px;border:1px solid var(--rust);border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-serif);font-style:italic;font-size:25px;color:var(--rust);
+  transform:rotate(-8deg);opacity:.85;box-shadow:inset 0 0 0 3px var(--paper-hi),inset 0 0 0 4px var(--rust-tint);
+}
+.cert-stage{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:var(--rust);margin-top:26px;position:relative;z-index:1}
+.cert h2{font-family:var(--font-serif);font-size:44px;font-weight:600;letter-spacing:.12em;margin:8px 0 4px;position:relative;z-index:1}
+.cert-line{font-size:13px;color:var(--muted);position:relative;z-index:1}
+.cert-rule{width:64px;height:2px;background:var(--rust);margin:24px 0 18px;position:relative;z-index:1}
+.cert-note{font-size:12.5px;color:var(--ink-2);line-height:1.9;max-width:430px;position:relative;z-index:1}
+.cert-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:36px;padding-top:16px;border-top:1px solid var(--line);position:relative;z-index:1}
+.cert-bottom span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.05em}
+.cert-bottom .cert-sign{font-family:var(--font-serif);font-size:12px;color:var(--ink-2);letter-spacing:.04em}
+.cert-actions{margin-top:14px;display:flex;justify-content:flex-end}
+@media(max-width:620px){.cert{padding:26px 22px 24px}.cert h2{font-size:32px}.cert-bottom{flex-direction:column;align-items:flex-start;gap:8px}.accept-card{padding:18px 16px}}
+.glossary{margin:16px 0 8px;border-top:1px solid var(--line)}
+.term-row{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+.term-row dt{font-size:12.5px;font-weight:600;color:var(--ink)}
+.term-row dt code{font-family:var(--font-mono);font-size:11.5px}
+.term-row dd{margin:0;font-size:12.5px;color:var(--muted);line-height:1.75}
+@media(max-width:620px){.term-row{grid-template-columns:1fr;gap:3px;padding:10px 0}}
+.next-stage{
+  margin:30px 0 0;padding:22px 24px;border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(135deg,#F8F3E7,#F3ECDD);display:flex;gap:18px;align-items:flex-start;
+}
+.next-stage .ns-mark{font-family:var(--font-serif);font-style:italic;font-size:26px;color:var(--rust);line-height:1;padding-top:3px}
+.next-stage h3{font-family:var(--font-serif);font-size:17px;margin-bottom:5px}
+.next-stage p{font-size:12.5px;color:var(--muted);line-height:1.8}
+
+@media print{
+  body.certified{background:#fff}
+  body.certified .sidebar,body.certified .mobile-top,body.certified .scrim,body.certified .toast,
+  body.certified .grain,body.certified .cert-actions{display:none!important}
+  body.certified .main{margin:0;padding:0}
+  body.certified .view{display:none!important}
+  body.certified #view-final{display:block!important}
+  body.certified #view-final .view-inner{padding:0;max-width:none;animation:none!important}
+  body.certified #view-final .view-inner > :not(.cert-wrap){display:none!important}
+  body.certified .cert-wrap{display:block!important;margin:0}
+  body.certified .cert{box-shadow:none;border:1px solid #999}
+  body.certified .cert::before,body.certified .cert::after{border-color:#bbb}
+}
+
+/* ============================================================
+   阶段 2 · 数组与 vector
+   在阶段 1 的设计系统上扩展的组件样式
+   ============================================================ */
+
+/* 阶段标识 */
+.brand-mark,.mobile-top .m-mark{font-style:normal;font-size:15.5px;letter-spacing:.02em;font-weight:500}
+.mobile-top .m-mark{font-size:11px}
+.cert-seal{font-style:normal;font-size:16px;letter-spacing:.04em;font-weight:600}
+.s2-hero .hero-copy h1 .h1-main{font-size:clamp(46px,5.2vw,66px)}
+.s2-hero .hero-copy h1 .h1-sub{font-size:clamp(20px,2.4vw,28px)}
+.s2-hero .hero-copy .lead{max-width:540px}
+.s2-hero .hero-copy,.s2-hero .hero-art{min-width:0}
+.s2-hero .plot-card{max-width:100%}
+
+/* 首页插图 */
+.vplot .vp-label{font-family:var(--font-mono);font-size:10px;fill:var(--muted);letter-spacing:.07em}
+.vplot .vp-num{font-family:var(--font-mono);font-size:10.5px;fill:var(--ink)}
+.vplot .vp-box{fill:#FBF6EA;stroke:#D3C6AD;stroke-width:1}
+.vplot .vp-box.on{fill:#F2E1D3;stroke:#C98F6B}
+.vplot .vp-box.vec{fill:#E9EFE5;stroke:#9AAF9D}
+.vplot .vp-box.ghost{fill:transparent;stroke:#C9BAA2;stroke-dasharray:3 4}
+.vplot .vp-bracket{fill:none;stroke:#B9AB92;stroke-width:1}
+.vplot .vp-note{font-family:var(--font-serif);font-size:12px;fill:var(--muted)}
+.vplot .vp-plus{fill:#FFF7EA;stroke:#AF5129;stroke-width:1;stroke-dasharray:3 3}
+.vplot .vp-plus-text{font-family:var(--font-mono);font-size:9.5px;fill:var(--rust)}
+.vplot .vp-arrow{stroke:#AF5129;stroke-width:1.2;fill:none}
+.vplot .vp-bubble{font-family:var(--font-mono);font-size:10px;fill:var(--ink);letter-spacing:.02em}
+.vplot .vp-tick{stroke:#AF5129;stroke-width:1.2;stroke-linecap:round}
+.vplot .plot-chip{position:static;display:table;margin:10px auto 0}
+
+/* 通用：双栏概念卡 */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.compare-card{border:1px solid var(--line);border-radius:12px;background:#FCF9F2;padding:18px 18px 17px}
+.compare-card h4{font-family:var(--font-serif);font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px}
+.compare-card h4 code{font-size:12px;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;padding:1px 7px}
+.compare-card p{font-size:12.8px;color:var(--muted);line-height:1.75;margin-top:7px}
+.compare-card .cc-tag{display:inline-block;margin-top:10px;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;color:var(--rust);border:1px solid rgba(175,81,41,.28);border-radius:4px;padding:1px 6px}
+.compare-card.vec{background:#F5F8F1;border-color:#D5DFCE}
+.compare-card.vec h4{color:var(--sage)}
+.compare-card.vec .cc-tag{color:var(--sage);border-color:rgba(92,113,96,.35)}
+@media(max-width:680px){.compare-grid{grid-template-columns:1fr}}
+
+/* 通用表格 */
+.table-scroll{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:11px;background:rgba(251,248,241,.55)}
+.s2-table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:560px}
+.s2-table th{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);background:#F6F0E3;font-weight:600}
+.s2-table td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.7;vertical-align:top}
+.s2-table tr:last-child td{border-bottom:0}
+.s2-table code{font-family:var(--font-mono);font-size:11.5px;background:#EFE6D4;border-radius:4px;padding:1px 5px}
+.s2-table .t-key{color:var(--ink);font-weight:600}
+
+/* 大号公式 / 形状说明 */
+.shape-eq{
+  margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:11px;
+  background:linear-gradient(135deg,#FBF6EA,#F6EFDF);font-family:var(--font-mono);
+  font-size:13.5px;line-height:1.9;color:var(--ink);overflow-x:auto;white-space:nowrap;
+}
+.shape-eq .arrow-down{display:block;color:var(--rust);font-size:11px;letter-spacing:.12em;margin:4px 0 2px;font-family:var(--font-mono)}
+.shape-eq .shape-cn{font-family:var(--font-sans);font-size:12.5px;color:var(--muted);white-space:normal;line-height:1.8}
+
+/* ============ M1 固定数组 vs vector ============ */
+.m1v-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:13px 15px;background:#F8F1E3;border:1px solid var(--line);border-radius:10px}
+.m1v-count{display:flex;align-items:baseline;gap:7px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.m1v-count b{font-family:var(--font-serif);font-size:31px;line-height:1;color:var(--rust);font-weight:600;font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
+.m1v-controls input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:150px;height:3px;background:var(--line-2);border-radius:99px;outline:none}
+.m1v-controls input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--rust);border:3px solid var(--paper-hi);box-shadow:0 0 0 1px var(--rust);cursor:grab}
+.m1v-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+.m1v-row{min-width:0;border:1px solid var(--line);border-radius:11px;padding:13px 14px 11px;background:#FCF9F2}
+.m1v-row.vec{border-color:#D5DFCE;background:#F7FAF3}
+.m1v-row-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.m1v-row-head code{font-family:var(--font-mono);font-size:11.5px;background:#EDE4D2;border:1px solid #E4D8C2;border-radius:5px;padding:1px 6px;color:var(--ink)}
+.m1v-row.vec .m1v-row-head code{background:var(--sage-tint);border-color:#D5DFCE;color:var(--sage)}
+.m1v-kind{font-size:9px;letter-spacing:.1em;color:var(--faint);text-transform:uppercase}
+.m1v-status{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.m1v-status.bad{color:#B4523F}
+.m1v-status.ok{color:var(--sage)}
+.m1v-slots{display:flex;gap:6px;overflow-x:auto;padding:10px 1px 3px;align-items:flex-start}
+.vslot-wrap{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 auto}
+.vslot{width:34px;height:36px;border:1px solid var(--line-2);border-radius:6px;background:var(--paper-hi);display:grid;place-items:center;font-family:var(--font-mono);font-size:11px;color:var(--ink);transition:.18s}
+.vslot.filled{background:#F5E5D8;border-color:rgba(175,81,41,.38);color:var(--rust-deep)}
+.vslot.empty{border-style:dashed;background:transparent;color:var(--faint)}
+.vslot.overflow{border-color:#B4523F;background:#F5E1DA;color:#A64430}
+.vslot.vec{background:#EAF0E7;border-color:rgba(92,113,96,.38);color:var(--sage)}
+.vslot.vec-empty{border-style:dashed;background:transparent;color:var(--faint)}
+.vsl-idx{font-family:var(--font-mono);font-size:8px;color:var(--faint);line-height:1}
+.m1v-extra{margin-top:7px;font-family:var(--font-mono);font-size:10.5px;color:#B4523F;display:none}
+.m1v-extra.show{display:block}
+.m1v-summary{font-size:12.5px;color:var(--muted);line-height:1.75;margin-top:13px;padding-left:2px}
+.m1v-summary b{color:var(--ink-2)}
+.m1v-summary .bad{color:#B4523F}
+.m1v-summary .ok{color:var(--sage)}
+@media(max-width:600px){.vslot{width:30px;height:33px;font-size:10px}.m1v-status{margin-left:0;width:100%}}
+
+/* ============ M2 push_back 抽屉 ============ */
+.vec-push-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:13px 15px;background:#F8F1E3;border:1px solid var(--line);border-radius:10px}
+.vec-var{font-family:var(--font-mono);font-size:13px;color:var(--ink);font-weight:600}
+.vec-call{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-2)}
+.vec-input{width:82px;border:1px solid var(--line-2);border-radius:7px;background:var(--paper-hi);padding:7px 9px;font-family:var(--font-mono);font-size:13px;text-align:center}
+.vec-input:focus{outline:none;border-color:var(--rust);box-shadow:0 0 0 2px rgba(175,81,41,.13)}
+.vec-rail{
+  display:flex;align-items:center;gap:8px;margin-top:15px;padding:14px 13px;min-height:82px;
+  border:1px dashed var(--line-2);border-radius:12px;background:
+    linear-gradient(rgba(255,253,247,.7),rgba(255,253,247,.7)),
+    repeating-linear-gradient(90deg,transparent 0 43px,rgba(30,42,56,.04) 43px 44px);
+  overflow-x:auto;
+}
+.vec-empty{font-size:12px;color:var(--faint);font-family:var(--font-mono);letter-spacing:.02em;padding-left:2px}
+.vec-chip{
+  flex:0 0 auto;width:44px;height:44px;border:1px solid rgba(92,113,96,.4);border-radius:8px;
+  background:#EAF0E7;display:grid;place-items:center;font-family:var(--font-mono);font-size:13px;color:var(--sage);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset;
+}
+.vec-chip.new{animation:vpush .38s cubic-bezier(.2,.7,.3,1)}
+@keyframes vpush{from{opacity:0;transform:translateX(26px) scale(.72)}to{opacity:1;transform:none}}
+.vec-tail{font-family:var(--font-mono);font-size:10px;color:var(--rust);white-space:nowrap;padding-left:3px}
+.vec-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.vec-meta b{font-family:var(--font-mono);color:var(--ink);font-size:13px}
+@media(max-width:600px){.vec-push-row{gap:5px}.vec-input{width:68px}}
+
+/* ============ M3 下标探测器 ============ */
+.idx-rail{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 8px;align-items:flex-end;min-height:96px}
+.idx-chip{
+  position:relative;flex:0 0 auto;width:58px;height:62px;border:1px solid var(--line-2);border-radius:9px;
+  background:#FCF9F2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:transform .2s,border-color .2s,background .2s,box-shadow .2s;
+}
+.idx-chip .idx-val{font-family:var(--font-mono);font-size:16px;color:var(--ink)}
+.idx-chip .idx-i{font-family:var(--font-mono);font-size:8.5px;color:var(--faint)}
+.idx-chip.active{border-color:var(--rust);background:#FFF3E5;transform:translateY(-5px);box-shadow:0 12px 22px -16px rgba(140,61,29,.65)}
+.idx-chip.active .idx-val{color:var(--rust)}
+.idx-chip.active .idx-i{color:var(--rust)}
+.idx-chip.active::before{content:"";position:absolute;top:-9px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:6px solid var(--rust)}
+.idx-chip.oob{border-color:#B4523F;background:#F5E1DA;animation:shake .34s}
+.idx-chip.dimmed{opacity:.4}
+.idx-meta{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.idx-meta b{color:var(--ink);font-weight:600}
+.idx-exprs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.idx-expr{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--ink-2);
+  border:1px solid var(--line-2);border-radius:6px;padding:5px 9px;background:#FCF9F2;transition:.16s;
+}
+.idx-expr:hover{border-color:var(--ink-2);background:var(--paper-hi)}
+.idx-expr.active{border-color:var(--rust);background:var(--rust-tint);color:var(--rust-deep)}
+.idx-expr.danger{color:#A85A46}
+.idx-expr.danger:hover{border-color:#B4523F}
+.idx-readout{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:baseline;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#FCF9F2}
+.idx-read-label{font-size:9px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.idx-readout code{font-family:var(--font-mono);font-size:12px;color:var(--ink)}
+.idx-readout b{font-family:var(--font-serif);font-size:24px;line-height:1;color:var(--rust);font-weight:600;min-width:34px;text-align:right}
+.idx-readout b.bad{color:#B4523F;font-size:15px;font-family:var(--font-mono);font-weight:500}
+.idx-note{grid-column:1/-1;font-size:11.5px;color:var(--muted);line-height:1.7;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
+@media(max-width:620px){.idx-readout{grid-template-columns:auto 1fr}.idx-readout b{grid-column:2;text-align:left}.idx-readout .idx-read-label:nth-of-type(2){display:none}}
+
+/* ============ M4 三种循环 ============ */
+.loop-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.loop-tab{
+  text-align:left;border:1px solid var(--line);border-radius:9px;background:#FCF9F2;padding:10px 12px;
+  display:flex;flex-direction:column;gap:2px;transition:.18s;
+}
+.loop-tab code{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2)}
+.loop-tab span{font-size:9.5px;letter-spacing:.08em;color:var(--faint)}
+.loop-tab:hover{border-color:var(--line-2);background:var(--paper-hi)}
+.loop-tab.active{border-color:var(--rust);background:#FFF6EA;box-shadow:var(--shadow-sm)}
+.loop-tab.active code{color:var(--rust-deep)}
+.loop-tab.active span{color:var(--rust)}
+.loop-stage{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;align-items:stretch;margin-top:13px}
+.loop-vector{border:1px solid var(--line);border-radius:11px;background:#FDFAF3;padding:14px;min-height:125px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.loop-vec-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.loop-chip{
+  width:48px;height:46px;border:1px solid rgba(92,113,96,.4);border-radius:8px;background:#EAF0E7;
+  display:grid;place-items:center;font-family:var(--font-mono);font-size:14px;color:var(--sage);transition:.28s;
+}
+.loop-chip.changed{animation:pop .38s ease;background:#DDE8D8;border-color:var(--sage)}
+.loop-chip.shake{animation:shake .34s}
+.loop-side{display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:11px;background:#FCF9F2;padding:13px 14px}
+.loop-code{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);background:#EDE4D2;border:1px solid #E4D8C2;border-radius:6px;padding:4px 7px;align-self:flex-start;white-space:nowrap}
+.loop-desc{font-size:11.5px;color:var(--muted);line-height:1.75;min-height:40px}
+.loop-out{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);line-height:1.85;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto;word-break:break-word}
+.loop-out .ok{color:var(--sage)}
+.loop-out .bad{color:#B4523F}
+.loop-out .rust{color:var(--rust)}
+@media(max-width:760px){.loop-tabs{grid-template-columns:1fr}.loop-stage{grid-template-columns:1fr}}
+
+/* ============ M5 排序台 ============ */
+.sort-bars{
+  display:flex;align-items:flex-end;gap:10px;height:246px;padding:30px 14px 12px;
+  border:1px solid var(--line);border-radius:11px;background:
+    linear-gradient(rgba(255,253,247,.72),rgba(255,253,247,.72)),
+    repeating-linear-gradient(0deg,transparent 0 39px,rgba(30,42,56,.035) 39px 40px);
+  overflow-x:auto;
+}
+.sort-bar{
+  position:relative;flex:0 0 auto;width:52px;min-width:52px;border:1px solid rgba(175,81,41,.38);
+  border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#E9C3AA,#DCA98C);
+  display:flex;align-items:flex-start;justify-content:center;transition:transform .55s cubic-bezier(.2,.7,.3,1),background .3s,border-color .3s;
+  will-change:transform;
+}
+.sort-bar span{position:absolute;top:-23px;font-family:var(--font-mono);font-size:11px;color:var(--ink)}
+.sort-stage.done .sort-bar{border-color:rgba(92,113,96,.45);background:linear-gradient(180deg,#CBDCC4,#B8CEB0)}
+.sort-meta{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:9px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.sort-meta code{font-family:var(--font-mono);font-size:10.5px;color:var(--ink);background:#EFE6D4;border-radius:4px;padding:1px 5px}
+.sort-meta .sorted{color:var(--sage)}
+.sort-range{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9px;color:var(--faint);letter-spacing:.04em;margin-top:4px;padding:0 14px}
+@media(max-width:600px){.sort-bar{width:42px;min-width:42px}.sort-bars{gap:7px;height:220px}}
+
+/* ============ M6 二维 vector ============ */
+.contour-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start;margin-top:16px}
+.contour-canvas{border:1px solid var(--line);border-radius:12px;background:#FDFAF3;padding:8px 8px 7px;overflow:hidden}
+.contour-canvas svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.contour-legend{display:flex;justify-content:space-between;gap:10px;padding:3px 6px 1px;font-size:9.5px;color:var(--faint);letter-spacing:.03em}
+.contour-path{fill:none;stroke-width:2.2;opacity:.33;transition:opacity .2s,stroke-width .2s;cursor:pointer}
+.contour-path.active{opacity:1;stroke-width:3;filter:drop-shadow(0 2px 4px rgba(30,42,56,.12))}
+.contour-dot{fill:#FFFCF5;stroke-width:1.6;cursor:pointer;transition:transform .15s,fill .15s;transform-box:fill-box;transform-origin:center}
+.contour-dot:hover{transform:scale(1.3)}
+.contour-dot.active{fill:#AF5129;stroke:#AF5129;transform:scale(1.35)}
+.contour-idx{font-family:var(--font-mono);font-size:7.5px;fill:#8B8578;pointer-events:none;user-select:none}
+.contour-idx.active{fill:#8C3D1D;font-weight:700}
+.contour-side{display:flex;flex-direction:column;gap:10px}
+.contour-list{display:flex;flex-direction:column;gap:5px}
+.contour-item{
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;text-align:left;
+  border:1px solid var(--line);border-radius:8px;background:#FCF9F2;padding:7px 9px;transition:.16s;
+}
+.contour-item:hover{border-color:var(--line-2);background:var(--paper-hi)}
+.contour-item.active{border-color:var(--ink-2);background:#FFFCF5;box-shadow:var(--shadow-sm)}
+.contour-swatch{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.contour-name{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-2)}
+.contour-count{font-family:var(--font-mono);font-size:9.5px;color:var(--faint)}
+.contour-readout{border:1px solid var(--line);border-radius:10px;background:#FCF9F2;padding:11px 12px;display:flex;flex-direction:column;gap:5px}
+.cr-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.cr-row b{font-family:var(--font-mono);font-size:12px;color:var(--ink);font-weight:600}
+.contour-eq{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-top:1px dashed var(--line);padding-top:7px;margin-top:2px}
+.contour-eq code{font-family:var(--font-mono);font-size:10.5px;color:var(--rust-deep);white-space:nowrap;overflow-x:auto}
+.contour-eq b{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);white-space:nowrap}
+.contour-note{font-size:10.5px;color:var(--faint);line-height:1.65;margin-top:2px}
+@media(max-width:860px){.contour-wrap{grid-template-columns:1fr}.contour-side{display:grid;grid-template-columns:1fr 1fr;gap:9px}.contour-list{grid-column:1/-1}}
+@media(max-width:540px){.contour-side{grid-template-columns:1fr}}
+
+/* ============ M7 代码 / 实战台 ============ */
+.prog{
+  margin:15px 0;border:1px solid #0D151D;border-radius:12px;overflow:hidden;background:var(--code);
+  box-shadow:0 24px 50px -40px rgba(12,20,28,.85);
+}
+.prog-head{display:flex;align-items:center;gap:9px;padding:9px 15px;background:var(--code-2);border-bottom:1px solid rgba(255,255,255,.06)}
+.prog-file{font-family:var(--font-mono);font-size:10.5px;color:#94A2B0;letter-spacing:.03em}
+.prog-tag{margin-left:auto;font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:#71808F}
+.prog-body{padding:13px 0 15px;overflow-x:auto;font-family:var(--font-mono);font-size:12.2px;line-height:2.2;color:var(--code-fg)}
+.prog-line{display:flex;white-space:pre;padding:0 16px;min-width:max-content}
+.prog-line:hover{background:rgba(255,255,255,.028)}
+.prog-line .pln{width:23px;flex:0 0 auto;text-align:right;margin-right:14px;color:#5D6C7B;font-size:10px;user-select:none}
+.prog-line .ptxt{white-space:pre}
+.prog-line .kw{color:#E4B26E}
+.prog-line .ty{color:#8FB9CE}
+.prog-line .fn{color:#E8D9AC}
+.prog-line .cm{color:#71808F;font-style:italic}
+.prog-line .st{color:#A9C79F}
+.prog select.blank{font-size:10.5px;padding:1px 18px 1px 5px;line-height:1.6;vertical-align:1px}
+.prog select.blank.wide{max-width:230px}
+.prog select.blank.loop{max-width:190px}
+.builder .input-strip{margin-top:2px}
+.builder .lab-controls{margin-top:13px}
+.builder .console{margin-top:14px}
+.m7-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--faint)}
+.m7-note code{font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+@media(max-width:600px){.prog-body{font-size:11.5px}.prog-line{padding:0 12px}.prog-line .pln{margin-right:10px}}
+
+/* 小号步骤标签 */
+.step-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.step-tile{border:1px solid var(--line);border-radius:9px;background:#FCF9F2;padding:10px 12px}
+.step-tile .st-num{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;color:var(--rust)}
+.step-tile b{display:block;font-size:12.5px;margin-top:4px;color:var(--ink)}
+.step-tile span{font-size:10.5px;color:var(--muted);line-height:1.6}
+@media(max-width:620px){.step-strip{grid-template-columns:1fr}}
+
+/* 收尾小调整 */
+.foot{font-size:10.5px}
+
+/* 窄屏长类型名换行，避免撑破版面 */
+@media(max-width:1120px){.sidebar{padding-top:78px}}
+@media(max-width:620px){
+  .accept-card{min-width:0}
+  .accept-card h3 code,
+  .quiz-q code,
+  .quiz .opt code{white-space:normal;overflow-wrap:anywhere}
+  .shape-eq{white-space:normal;overflow-wrap:anywhere}
+}
+
+</style>
+<meta name="description" content="数组与 vector：从 C 数组走到 vector，学会装下一整张表的数据，并用范围 for 安全遍历。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<meta name="keywords" content="数组与 vector,C++,RoboMaster,互动教程,实验台,自测,固定数组 vs vector,声明与 push_back,size 与下标,范围 for,std::sort,二维 vector,实战：读到 -1">
+<meta name="author" content="RM 算法组入门教程（非官方）">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#1E2A3A">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:site_name" content="RM 算法组入门教程">
+<meta property="og:title" content="数组与 vector · C++ 阶段 02 | RM 算法组入门教程">
+<meta property="og:description" content="数组与 vector：从 C 数组走到 vector，学会装下一整张表的数据，并用范围 for 安全遍历。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<meta property="og:url" content="https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage2/index.html">
+<link rel="canonical" href="https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage2/index.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="数组与 vector · C++ 阶段 02 | RM 算法组入门教程">
+<meta name="twitter:description" content="数组与 vector：从 C 数组走到 vector，学会装下一整张表的数据，并用范围 for 安全遍历。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Course","name":"数组与 vector · C++ 阶段 02","description":"数组与 vector：从 C 数组走到 vector，学会装下一整张表的数据，并用范围 for 安全遍历。共 7 个互动模块，含实验台、自测与阶段证书。RM 算法组入门教程（非官方，免费公开）。","inLanguage":"zh-CN","isAccessibleForFree":true,"educationalLevel":"Beginner","provider":{"@type":"Organization","name":"RM 算法组入门教程（非官方）"},"url":"https://rm-algo-course-ov0hj93ovcv.qoder.zone/rm-stage2/index.html","isPartOf":{"@type":"Course","name":"RM 算法组入门教程","url":"https://rm-algo-course-ov0hj93ovcv.qoder.zone/"}}</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="mobile-top">
+  <span class="m-mark">02</span>
+  <span class="m-title">阶段 2 · 数组与 vector</span>
+  <button class="menu-btn" id="menuToggle" aria-label="打开关卡目录" aria-expanded="false">☰</button>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#/home">
+    <span class="brand-mark">02</span>
+    <span class="brand-text"><b>RM 算法组</b><em>阶段 2 · 数组与 vector</em></span>
+  </a>
+  <div class="side-progress">
+    <div class="sp-row"><span>学习进度</span><b id="progressPct">0%</b></div>
+    <div class="sp-bar"><i id="progressFill"></i></div>
+    <div class="sp-note" id="progressNote">还没开始，建议从关卡 01 走起</div>
+  </div>
+  <nav class="nav" aria-label="关卡导航">
+    <a class="nav-item" data-nav="m1" href="#/m1"><span class="nav-num">01</span><span class="nav-text">固定数组 vs vector</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m2" href="#/m2"><span class="nav-num">02</span><span class="nav-text">声明与 push_back</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m3" href="#/m3"><span class="nav-num">03</span><span class="nav-text">size 与下标</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m4" href="#/m4"><span class="nav-num">04</span><span class="nav-text">范围 for 与 &amp;</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m5" href="#/m5"><span class="nav-num">05</span><span class="nav-text">排序 std::sort</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m6" href="#/m6"><span class="nav-num">06</span><span class="nav-text">二维 vector</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item" data-nav="m7" href="#/m7"><span class="nav-num">07</span><span class="nav-text">实战：读到 -1</span><span class="nav-flag">✓</span></a>
+    <a class="nav-item nav-final" data-nav="final" href="#/final"><span class="nav-num">08</span><span class="nav-text">验收 · 通关</span><span class="nav-flag">✓</span></a>
+  </nav>
+  <div class="side-foot">
+    <button class="reset-btn" id="resetProgress">重置学习进度</button>
+    <p>进度只保存在本机浏览器，不会上传。</p>
+  </div>
+</aside>
+
+<main class="main">
+  <!-- ==================== 首页 ==================== -->
+  <section class="view" id="view-home">
+    <div class="view-inner wide">
+      <div class="hero s2-hero">
+        <div class="hero-copy">
+          <p class="kicker">RoboMaster · 算法组 · 学习计划 02</p>
+          <h1>
+            <span class="h1-main">数组与 vector</span>
+            <span class="h1-sub">数量不定，也能稳稳装下</span>
+          </h1>
+          <p class="lead">这一阶段只解决一件事：当数据数量事先不知道时，怎么把它们全部装下、逐个访问、按需排序。七个关卡，一个「读到 -1 为止」的实战，三条验收——按顺序走，别跳关。</p>
+          <div class="hero-actions">
+            <a class="btn primary" id="homeStart" href="#/m1">从第一关开始 <span class="arr">→</span></a>
+            <a class="btn" href="#map">先看学习地图</a>
+          </div>
+          <div class="hero-meta">
+            <span class="meta-chip">阶段 2 · 建议 3–5 天</span>
+            <span class="meta-chip">7 关 + 验收</span>
+            <span class="meta-chip">17 道检验 · 1 个实战</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="plot-card vplot">
+            <svg viewBox="0 0 420 340">
+              <defs>
+                <marker id="vpArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#AF5129"/>
+                </marker>
+              </defs>
+              <text x="24" y="26" class="vp-label">int a[10] · 长度写死</text>
+              <g>
+                <rect class="vp-box on" x="24" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="40.5" y="63" text-anchor="middle">3</text>
+                <rect class="vp-box on" x="63" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="79.5" y="63" text-anchor="middle">8</text>
+                <rect class="vp-box on" x="102" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="118.5" y="63" text-anchor="middle">1</text>
+                <rect class="vp-box on" x="141" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="157.5" y="63" text-anchor="middle">9</text>
+                <rect class="vp-box on" x="180" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="196.5" y="63" text-anchor="middle">4</text>
+                <rect class="vp-box on" x="219" y="40" width="33" height="36" rx="4"/><text class="vp-num" x="235.5" y="63" text-anchor="middle">7</text>
+                <rect class="vp-box ghost" x="258" y="40" width="33" height="36" rx="4"/>
+                <rect class="vp-box ghost" x="297" y="40" width="33" height="36" rx="4"/>
+                <rect class="vp-box ghost" x="336" y="40" width="33" height="36" rx="4"/>
+                <rect class="vp-box ghost" x="375" y="40" width="33" height="36" rx="4"/>
+              </g>
+              <text x="258" y="94" class="vp-label" fill="#A39B8B">4 个位置永远空着</text>
+              <path class="vp-bracket" d="M24,104 L24,112 L240,112 L240,104"/>
+              <text x="132" y="130" class="vp-note" text-anchor="middle">来了第 11 个数？没地方放</text>
+
+              <text x="24" y="174" class="vp-label">vector&lt;int&gt; v · 需要多少，长多少</text>
+              <g>
+                <rect class="vp-box vec" x="24" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="40.5" y="211" text-anchor="middle">3</text>
+                <rect class="vp-box vec" x="63" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="79.5" y="211" text-anchor="middle">8</text>
+                <rect class="vp-box vec" x="102" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="118.5" y="211" text-anchor="middle">1</text>
+                <rect class="vp-box vec" x="141" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="157.5" y="211" text-anchor="middle">9</text>
+                <rect class="vp-box vec" x="180" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="196.5" y="211" text-anchor="middle">4</text>
+                <rect class="vp-box vec" x="219" y="188" width="33" height="36" rx="4"/><text class="vp-num" x="235.5" y="211" text-anchor="middle">7</text>
+                <rect class="vp-plus" x="258" y="188" width="33" height="36" rx="4"/>
+                <text class="vp-plus-text" x="274.5" y="211" text-anchor="middle">+1</text>
+              </g>
+              <path class="vp-arrow" d="M299,206 L332,206" marker-end="url(#vpArrow)"/>
+              <text x="303" y="196" class="vp-bubble">随时变长</text>
+              <path class="vp-bracket" d="M24,252 L24,260 L252,260 L252,252"/>
+              <text x="138" y="278" class="vp-note" text-anchor="middle">v.size() = 6</text>
+              <text x="24" y="310" class="vp-label" fill="#A39B8B">空的时候就是 0 个，不会浪费一排空位</text>
+            </svg>
+            <p class="plot-caption">固定盒子 vs 会长的抽屉。</p>
+            <div class="plot-chip">v.push_back(9) → size 7</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span>RoboMaster 算法组 · 阶段 2 / 数组与 vector</span>
+        <div class="dotline"><span>零基础可读</span><span>每关可动手</span><span>答对才解锁完成</span></div>
+      </div>
+
+      <div class="goal-grid">
+        <div class="goal">
+          <span class="goal-idx">01 / 会选</span>
+          <h3>数量不定，用 vector</h3>
+          <p>看到「读到 -1 为止」「每帧检测数量不固定」，能立刻判断该用 vector，而不是硬写一个数组。</p>
+        </div>
+        <div class="goal">
+          <span class="goal-idx">02 / 会遍历</span>
+          <h3>写得出，也讲得清 &amp;</h3>
+          <p>能写出 <code>for (const auto&amp; x : v)</code>，并说清 <code>&amp;</code> 是引用、<code>const</code> 是只读。</p>
+        </div>
+        <div class="goal">
+          <span class="goal-idx">03 / 会读结构</span>
+          <h3>两层 vector 不晕</h3>
+          <p>看到 <code>std::vector&lt;std::vector&lt;cv::Point&gt;&gt;</code>，能马上说出：多条轮廓，每条是一串点。</p>
+        </div>
+      </div>
+
+      <div id="map" class="section-head">
+        <div>
+          <p class="kicker">Roadmap · 学习地图</p>
+          <h2>七关，一条主线</h2>
+        </div>
+        <p class="head-note">从「为什么不能用固定数组」，到「二维轮廓怎么读」，最后焊成一个完整程序。</p>
+      </div>
+
+      <div class="road-list" id="roadList">
+        <a class="road-item" data-road="m1" href="#/m1">
+          <span class="road-num">01</span>
+          <div class="road-body"><h3>固定数组 vs vector</h3><p>为什么数量未知时，<code>int a[10]</code> 会出事；vector 又凭什么能长。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m2" href="#/m2">
+          <span class="road-num">02</span>
+          <div class="road-body"><h3>声明与 push_back</h3><p>空 vector 怎么出生；一个接一个地把数据从尾部放进去。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m3" href="#/m3">
+          <span class="road-num">03</span>
+          <div class="road-body"><h3>size 与下标 <span class="road-tag">关键</span></h3><p>从 0 开始数；最后一个元素为什么是 <code>size()-1</code>；越界有多危险。</p></div>
+          <div class="road-side"><span class="road-time">20 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m4" href="#/m4">
+          <span class="road-num">04</span>
+          <div class="road-body"><h3>范围 for 与 &amp; <span class="road-tag">验收</span></h3><p><code>auto</code>、<code>&amp;</code>、<code>const auto&amp;</code> 三种写法，一眼分清谁是复印件、谁是本体。</p></div>
+          <div class="road-side"><span class="road-time">25 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m5" href="#/m5">
+          <span class="road-num">05</span>
+          <div class="road-body"><h3>排序 std::sort</h3><p>用 <code>begin()</code> 和 <code>end()</code> 圈定范围，把一排数按升序排好。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m6" href="#/m6">
+          <span class="road-num">06</span>
+          <div class="road-body"><h3>二维 vector <span class="road-tag">验收</span></h3><p>外层装轮廓，内层装点。看懂「一串轮廓」到底长什么样。</p></div>
+          <div class="road-side"><span class="road-time">20 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="m7" href="#/m7">
+          <span class="road-num">07</span>
+          <div class="road-body"><h3>实战：读到 -1 为止 <span class="road-tag">动手</span></h3><p>数量未知的一串数，收进 vector，输出总数、升序、以及大于平均值的数。</p></div>
+          <div class="road-side"><span class="road-time">40 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+        <a class="road-item" data-road="final" href="#/final">
+          <span class="road-num">08</span>
+          <div class="road-body"><h3>验收 · 通关</h3><p>三条标准逐条自证，全部通过后领取阶段 2 通关证书。</p></div>
+          <div class="road-side"><span class="road-time">15 MIN</span><span class="road-state">未开始</span><span class="road-arrow">→</span></div>
+        </a>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <p class="kicker">Pacing · 节奏</p>
+          <h2>如果按 3–5 天排</h2>
+        </div>
+        <p class="head-note">每天 40–60 分钟，比一次刷五小时更牢。</p>
+      </div>
+      <div class="days">
+        <div class="day-card">
+          <span class="d-label">Day 1</span>
+          <div class="d-title">关卡 01–02</div>
+          <p>先建立「未知数量」的直觉，再让空 vector 一个个长出元素。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 2</span>
+          <div class="d-title">关卡 03–04</div>
+          <p>把下标、size 和越界讲清楚；重点吃透范围 for 里的 <code>&amp;</code>。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 3</span>
+          <div class="d-title">关卡 05–06</div>
+          <p>用 sort 整理数据，再把两层 vector 的轮廓结构看明白。</p>
+        </div>
+        <div class="day-card">
+          <span class="d-label">Day 4–5</span>
+          <div class="d-title">关卡 07 + 验收</div>
+          <p>一次完整实战，一次自证。做完这里，vector 才算真正过手。</p>
+        </div>
+      </div>
+
+      <div class="howto">
+        <h3>怎么用这一页</h3>
+        <ol>
+          <li>每关的结构是固定的：先讲人话 → 再看代码 → 上实验台 → 两道随堂检验。</li>
+          <li><strong>随堂检验答对后，本关的「完成」按钮才会亮</strong>；做错会给出解释，可以重试。</li>
+          <li>进度存在浏览器本地。关掉页面、明天再开，会接着上次的地方。</li>
+          <li>实战关的 8 个空可以自由组合，程序会按你选的写法真实模拟运行结果。</li>
+        </ol>
+      </div>
+
+      <div class="foot">
+        <span>RM 算法组 · 阶段 2「数组与 vector」学习页</span>
+        <span>本地单文件 · 无需联网</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 01 ==================== -->
+  <section class="view" id="view-m1">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">01</span>
+        <p class="kicker">阶段 2 · 关卡 01</p>
+        <h1>固定数组 vs vector</h1>
+        <p class="lead">你写程序时最常遇到的情况：来几个数，事先不知道。C 风格数组要求你在出生时写死长度；vector 允许你边收边长。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先把两个东西摆在一起看：<code>int a[10];</code> 像一排<strong>固定 10 个座位</strong>，出生就定死；<code>std::vector&lt;int&gt; v;</code> 像一个<strong>会自己加格子的抽屉</strong>，来一个收一个。</p>
+        <p>它们装的东西类型一样，访问方式也像，但「长度能不能变」这一点，决定了你在什么场景该用谁。</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <h4><code>int a[10];</code></h4>
+          <p>一出生就占 10 个位置。实际只有 3 个数时，剩下 7 个位置空着；来了第 11 个数，没有地方放。</p>
+          <span class="cc-tag">长度写死</span>
+        </div>
+        <div class="compare-card vec">
+          <h4><code>std::vector&lt;int&gt; v;</code></h4>
+          <p>出生时是空的，<code>size()</code> 为 0。每次 <code>v.push_back(x)</code> 从尾部加一个，长度自动增加。</p>
+          <span class="cc-tag">长度可变</span>
+        </div>
+      </div>
+
+      <figure class="codeblock" data-code="m1-compare" data-file="compare.cpp"></figure>
+
+      <div class="note">
+        <span class="note-tag">为什么有 std::</span>
+        <p><code>vector</code> 住在标准库的 <code>std</code> 命名空间里。写 <code>std::vector</code> 是最稳的写法；如果文件前面写了 <code>using namespace std;</code>，才可以简写成 <code>vector</code>。RM 老代码两种都会出现，看到别慌。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>拖动一下：数量从 0 变到 14</h2>
+      <p class="sec-sub">同一批数据，分别塞进固定数组和 vector，看看谁先出问题。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>这次来多少个数？</h3></div>
+        <p class="lab-sub">数组的 10 个位置在出生时就定死；vector 的长度跟着实际数据走。</p>
+        <div class="lab-body">
+          <div class="m1v-controls">
+            <div class="m1v-count"><span>这次来了</span><b id="m1v-n">4</b><span>个数</span></div>
+            <input type="range" id="m1v-range" min="0" max="14" value="4" aria-label="数据数量">
+            <span class="lab-hint">0 – 14，可拖动</span>
+          </div>
+
+          <div class="m1v-rows">
+            <div class="m1v-row">
+              <div class="m1v-row-head">
+                <code>int a[10]</code><span class="m1v-kind">固定长度</span>
+                <span class="m1v-status" id="m1v-arr-status"></span>
+              </div>
+              <div class="m1v-slots" id="m1v-arr"></div>
+              <div class="m1v-extra" id="m1v-arr-extra"></div>
+            </div>
+            <div class="m1v-row vec">
+              <div class="m1v-row-head">
+                <code>std::vector&lt;int&gt; v</code><span class="m1v-kind">可变长度</span>
+                <span class="m1v-status" id="m1v-vec-status"></span>
+              </div>
+              <div class="m1v-slots" id="m1v-vec"></div>
+            </div>
+          </div>
+
+          <p class="m1v-summary" id="m1v-summary"></p>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>什么时候该用谁</h2>
+      <div class="table-scroll">
+        <table class="s2-table">
+          <thead><tr><th>场景</th><th>推荐</th><th>原因</th></tr></thead>
+          <tbody>
+            <tr><td>题目说「恰好 10 个数」</td><td class="t-key"><code>int a[10]</code> 或 vector</td><td>数量已知，两者都行；vector 写起来更省心。</td></tr>
+            <tr><td>读到 <code>-1</code> 为止</td><td class="t-key"><code>std::vector&lt;int&gt;</code></td><td>事先不知道有几个，数组没法给出刚好的长度。</td></tr>
+            <tr><td>每帧检测到的目标框</td><td class="t-key"><code>std::vector&lt;Box&gt;</code></td><td>这一帧 3 个，下一帧 8 个，数量一直变。</td></tr>
+            <tr><td>看懂老代码里的 <code>a[10]</code></td><td class="t-key">认识即可</td><td>知道它是固定长度、下标从 0 开始，不要求你手写。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note tip">
+        <span class="note-tag">RM 里的真实用法</span>
+        <p>视觉检测每帧返回的装甲板数量不固定，所以通常收进 <code>std::vector</code>。下一关就学怎么把它们一个接一个放进去。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m1q1" data-explain="每帧目标数量都会变，固定长度数组没法保证刚好装下；vector 可以边检测边 push_back，size 自动增长。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">某一帧检测到的装甲板数量可能是 1 个，也可能是 8 个。应该用哪种容器来存？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. <code>std::vector&lt;Box&gt;</code>，数量不固定也能装</button>
+          <button class="opt" data-ok="0" data-why="固定长度必须提前写死；这一帧多了就装不下，少了又浪费。">B. <code>Box boxes[8];</code>，固定 8 个最省事</button>
+          <button class="opt" data-ok="0" data-why="单个变量只能存一个目标，不能存一帧里的多个目标。">C. 用一个 <code>Box</code> 变量就够了</button>
+          <button class="opt" data-ok="0" data-why="C 风格数组的长度同样固定，并不能解决数量未知的问题。">D. <code>Box boxes[100];</code>，把上限写大一点</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m1q2" data-explain="<code>a[10]</code> 的合法下标只有 0–9。第 11 个数如果继续写，就越界了；C++ 不会替你检查，结果不可预测。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">程序里写了 <code>int a[10];</code>，但实际输入了 12 个数。如果程序继续往 <code>a[10]</code>、<code>a[11]</code> 写，会发生什么？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 下标越界，属于未定义行为，结果不可预测</button>
+          <button class="opt" data-ok="0" data-why="数组不会自己扩容；<code>a[10]</code> 不是第 11 个合法位置。">B. 数组会自动扩展到 12 个位置</button>
+          <button class="opt" data-ok="0" data-why="C++ 的固定数组不会做越界检查，不会弹出友好提示。">C. 程序会弹出一个「数组已满」的提示</button>
+          <button class="opt" data-ok="0" data-why="多出的数无处可去，不是自动丢弃这么温和；继续写会破坏别的内存。">D. 多出的两个数会被自动丢掉，程序安全</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m1">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m1" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 02 ==================== -->
+  <section class="view" id="view-m2">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">02</span>
+        <p class="kicker">阶段 2 · 关卡 02</p>
+        <h1>声明与 push_back</h1>
+        <p class="lead">vector 默认是空的，不是「十个空位」。你送一个，它收一个，size 自己加——不用你额外维护一个计数器。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>声明一个装整数的 vector，只要写清楚「元素是什么类型」：</p>
+      </div>
+
+      <figure class="codeblock" data-code="m2-push" data-file="push.cpp"></figure>
+
+      <ul class="clean-list">
+        <li><b><code>std::vector&lt;int&gt; v;</code></b>：尖括号里写元素类型，出生时 <code>size() == 0</code>。</li>
+        <li><b><code>v.push_back(4);</code></b>：在尾部追加一个元素。原来元素的顺序不变。</li>
+        <li><b><code>v.size();</code></b>：返回当前元素个数，返回的还是一个可以打印的整数。</li>
+      </ul>
+
+      <div class="note quiet">
+        <span class="note-tag">空不是错</span>
+        <p>空 vector 完全合法。你可以先声明、后面再一点点放数据；不需要像数组那样一开始就猜一个长度。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>亲手往里放几个</h2>
+      <p class="sec-sub">每按一次，数据从尾部进去一个，size 跟着加一。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>会自己变长的抽屉</h3></div>
+        <p class="lab-sub">输入一个整数，按下 push_back，看它排到队尾。</p>
+        <div class="lab-body">
+          <div class="vec-push-row">
+            <span class="vec-var">v</span>
+            <span class="vec-call">.push_back(</span>
+            <input class="vec-input" id="m2v-val" type="number" value="7" inputmode="numeric" aria-label="要加入的数">
+            <span class="vec-call">);</span>
+            <button class="btn primary small" id="m2v-push">放进去</button>
+            <button class="btn ghost small" id="m2v-clear">清空</button>
+          </div>
+          <div class="vec-rail" id="m2v-rail">
+            <span class="vec-empty">空 vector · size = 0</span>
+          </div>
+          <div class="vec-meta">
+            <span>size = <b id="m2v-size">0</b></span>
+            <span class="vec-tail">尾部 →</span>
+            <span class="lab-hint">顺序保留：先放的排在前面</span>
+          </div>
+          <div class="lab-log" id="m2v-log">
+            <div class="log-line">等待第一次 push_back……</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note warn">
+        <span class="note-tag">空 vector 不能直接按下标写</span>
+        <div>
+          <p>空的时候 <code>v[0] = 5;</code> 是<strong>越界</strong>，不是「把第一个位置填上」。位置还不存在，必须先用 <code>push_back</code> 把它生出来，才有 <code>v[0]</code>。下一关会细讲下标。</p>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m2q1" data-explain="三次 push_back 各加入一个元素，依次是 2、5、5。vector 允许重复值，size 就是元素个数 3。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">下面这段程序输出什么？</p>
+        <pre class="mini-code" data-code="m2q1"></pre>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="size 统计的是元素个数，不是最大值；最大值是 5。">A. 5</button>
+          <button class="opt" data-ok="1">B. 3</button>
+          <button class="opt" data-ok="0" data-why="重复的 5 是两个独立元素，不会合并，所以不是 2。">C. 2</button>
+          <button class="opt" data-ok="0" data-why="程序语法正确，不会编译失败。">D. 编译错误</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m2q2" data-explain="<code>push_back</code> 是 vector 的成员函数，用来在尾部追加一个元素；括号里要写值。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">已经声明了 <code>std::vector&lt;int&gt; v;</code>，要把 9 加进去，正确写法是？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. <code>v.push_back(9);</code></button>
+          <button class="opt" data-ok="0" data-why="vector 没有 add 这个成员函数。">B. <code>v.add(9);</code></button>
+          <button class="opt" data-ok="0" data-why="v 现在是空的，v[0] 还不存在；这是越界写入。">C. <code>v[0] = 9;</code></button>
+          <button class="opt" data-ok="0" data-why="push_back 是一个函数，调用要带括号和参数。">D. <code>v.push_back;</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m2">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m2" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 03 ==================== -->
+  <section class="view" id="view-m3">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">03</span>
+        <p class="kicker">阶段 2 · 关卡 03</p>
+        <h1>size 与下标</h1>
+        <p class="lead">vector 自己知道有几个元素；下标从 0 开始数，最后一个元素的下标是 <code>size()-1</code>，不是 <code>size()</code>。</p>
+        <div class="module-meta"><span>约 20 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>访问 vector 里的元素有两种常用方式：<code>v[i]</code> 按下标取一个，<code>v.size()</code> 问它现在有几个。前者负责「拿」，后者负责「数」。</p>
+        <p>关键只有一句话：<strong>第 1 个元素的下标是 0，最后一个元素的下标是 size-1。</strong></p>
+      </div>
+
+      <figure class="codeblock" data-code="m3-index" data-file="index.cpp"></figure>
+
+      <div class="note quiet">
+        <span class="note-tag">花括号初始化</span>
+        <p><code>vector&lt;int&gt; v = {12, 5, 8, 20, 3};</code> 是一次性把几个数装进去的写法，老代码和新代码都很常见，看得懂即可。本阶段真正要练熟的还是 <code>push_back</code>。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>点一个下标，看它取到谁</h2>
+      <p class="sec-sub">合法下标是 0 – 4；最后一个元素要用 <code>v.size()-1</code> 算出来。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>索引探测器</h3></div>
+        <p class="lab-sub">点下面的表达式，看它取到哪个元素；也可以试试越界会怎样。</p>
+        <div class="lab-body">
+          <div class="idx-rail" id="m3v-rail"></div>
+          <div class="idx-meta">
+            <span>v.size() = <b id="m3v-size">5</b></span>
+            <span>合法下标：<b>0 – 4</b></span>
+            <span>最后一个：<b>v[4]</b></span>
+          </div>
+          <div class="idx-exprs" id="m3v-exprs"></div>
+          <div class="idx-readout">
+            <span class="idx-read-label">表达式</span>
+            <code id="m3v-expr">v[0]</code>
+            <span class="idx-read-label">结果</span>
+            <b id="m3v-val">12</b>
+            <p class="idx-note" id="m3v-note">下标 0 是第 1 个元素；下标 4 才是最后一个。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="note warn">
+        <span class="note-tag">越界不是小事</span>
+        <div>
+          <p><code>v[5]</code> 不会像 Python 那样报「IndexError」。C++ 默认不检查，你可能读到垃圾值，也可能把别的数据写坏——结果不可预测，这类行为叫<strong>未定义行为</strong>。</p>
+          <p>写循环时尤其要检查边界：<code>i &lt; v.size()</code>，不是 <code>i &lt;= v.size()</code>。</p>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m3q1" data-explain="有 5 个元素，下标是 0、1、2、3、4；最后一个下标是 4，也就是 size()-1。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">一个 vector 的 <code>size()</code> 是 5。它最后一个元素的合法下标是？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="5 是元素个数，不是最后一个下标；<code>v[5]</code> 已经越界。">A. 5</button>
+          <button class="opt" data-ok="1">B. 4</button>
+          <button class="opt" data-ok="0" data-why="0 是第一个元素的下标，不是最后一个。">C. 0</button>
+          <button class="opt" data-ok="0" data-why="vector 的下标从 0 开始，不存在 -1 这个合法下标。">D. -1</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m3q2" data-explain="<code>&lt;= v.size()</code> 会让 i 取到 size，最后一次访问 v[size] 越界。正确条件是 <code>i &lt; v.size()</code>。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">下面这个循环哪里有问题？</p>
+        <pre class="mini-code">for (int i = 0; i &lt;= v.size(); i++) {
+    cout &lt;&lt; v[i];
+}</pre>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="i 从 0 开始是对的；问题在结束条件。">A. i 应该从 1 开始</button>
+          <button class="opt" data-ok="1">B. <code>&lt;=</code> 会让 i 等于 size，最后一次访问越界；应改成 <code>&lt;</code></button>
+          <button class="opt" data-ok="0" data-why="v[i] 的写法本身没问题，问题在 i 的取值越过了最后一个下标。">C. 不能用 <code>v[i]</code> 访问 vector</button>
+          <button class="opt" data-ok="0" data-why="size() 可以放在循环条件里；真正的错误是 <code>&lt;=</code> 多走了一步。">D. 循环条件里不能调用 <code>v.size()</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m3">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m3" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 04 ==================== -->
+  <section class="view" id="view-m4">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">04</span>
+        <p class="kicker">阶段 2 · 关卡 04</p>
+        <h1>范围 for 与 &amp;</h1>
+        <p class="lead">范围 for 负责「把每个元素依次拿出来」；<code>&amp;</code> 决定拿出来的到底是复印件，还是元素本身。这一关是阶段 2 的验收重点。</p>
+        <div class="module-meta"><span>约 25 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先用一句人话记住三种写法：</p>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <h4><code>auto x</code></h4>
+          <p>每个元素<strong>复印</strong>一份给 x。读值没问题；改 x 改的是复印件，vector 原地不动。</p>
+          <span class="cc-tag">复印件</span>
+        </div>
+        <div class="compare-card vec">
+          <h4><code>auto&amp; x</code></h4>
+          <p>x 是元素的<strong>另一个名字</strong>（引用）。改 x，就是改 vector 里的那个元素。</p>
+          <span class="cc-tag">遥控器 · 可改</span>
+        </div>
+      </div>
+      <div class="compare-card vec" style="margin-top:0">
+        <h4><code>const auto&amp; x</code></h4>
+        <p>不复制，直接绑定元素本身；<code>const</code> 把它锁成只读。适合「只看不改」的遍历，元素再大也不怕复制开销。</p>
+        <span class="cc-tag">只读遥控器 · 最常用</span>
+      </div>
+
+      <figure class="codeblock" data-code="m4-loops" data-file="range_for.cpp"></figure>
+
+      <ul class="clean-list">
+        <li><b><code>auto</code></b>：让编译器自己推断元素类型。这里每个元素都是 <code>int</code>，所以 x 就是 int。</li>
+        <li><b><code>&amp;</code></b>：引用，意思是「x 跟这个元素是同一个东西」，不是复制。想修改元素时必须加。</li>
+        <li><b><code>const</code></b>：只读。用了 <code>const auto&amp;</code>，你能读 x，但不能写 x；同时仍然不复制。</li>
+      </ul>
+
+      <div class="note">
+        <span class="note-tag">为什么读也用 const auto&amp;</span>
+        <p>对 <code>int</code> 来说，复制一次很便宜；但在 RM 里你还要遍历 <code>cv::Point</code>、检测框、字符串，这些东西复制起来更贵。<strong>只读就用 <code>const auto&amp;</code></strong>，是一个从现在开始就值得养成的习惯。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>同一份数据，三种循环</h2>
+      <p class="sec-sub">切换模式，执行「把每个元素乘以 2」，看看谁真的改了 vector。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>复印件还是遥控器？</h3></div>
+        <p class="lab-sub">vector 里是 {2, 4, 6}。每种循环都试着改一次，观察原数据。</p>
+        <div class="lab-body">
+          <div class="loop-tabs" role="tablist" aria-label="遍历方式">
+            <button class="loop-tab active" data-mode="copy"><code>auto x</code><span>复印件</span></button>
+            <button class="loop-tab" data-mode="ref"><code>auto&amp; x</code><span>遥控器</span></button>
+            <button class="loop-tab" data-mode="const"><code>const auto&amp; x</code><span>只读遥控器</span></button>
+          </div>
+          <div class="loop-stage">
+            <div class="loop-vector">
+              <div class="loop-vec-row" id="m4v-vec"></div>
+              <span class="lab-hint" id="m4v-label">vector&lt;int&gt; v = {2, 4, 6};</span>
+            </div>
+            <div class="loop-side">
+              <code class="loop-code" id="m4v-code">for (auto x : v)</code>
+              <p class="loop-desc" id="m4v-desc">每个元素复印一份给 x。改 x 不会影响 v。</p>
+              <div class="loop-out" id="m4v-out">v = {2, 4, 6}</div>
+            </div>
+          </div>
+          <div class="lab-controls">
+            <button class="btn primary small" id="m4v-run">执行 x *= 2</button>
+            <button class="btn small" id="m4v-sum">只读求和</button>
+            <button class="btn ghost small" id="m4v-reset">重置</button>
+            <span class="lab-hint">先猜，再点</span>
+          </div>
+          <div class="lab-log" id="m4v-log">
+            <div class="log-line">选择一种循环，再执行。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <span class="note-tag">一句话判据</span>
+        <p>要修改元素 → <code>auto&amp;</code>；只读元素 → <code>const auto&amp;</code>；刻意想要一份副本 → <code>auto</code>。看到 <code>for (auto x : v)</code> 却在函数里改 x，就知道它改不到 vector。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m4q1" data-explain="要改到 vector 本身，x 必须是引用，所以用 <code>auto&amp;</code>。<code>auto x</code> 只改副本。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">要把 vector 里的每个元素都变成原来的 2 倍，哪一行能做到？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="auto x 是副本，改完就丢，vector 不变。">A. <code>for (auto x : v) x *= 2;</code></button>
+          <button class="opt" data-ok="1">B. <code>for (auto&amp; x : v) x *= 2;</code></button>
+          <button class="opt" data-ok="0" data-why="const 把 x 锁成只读，x *= 2 会直接编译失败。">C. <code>for (const auto&amp; x : v) x *= 2;</code></button>
+          <button class="opt" data-ok="0" data-why="这行只是求和，没有修改任何元素。">D. <code>for (const auto&amp; x : v) sum += x;</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m4q2" data-explain="<code>&amp;</code> 让 x 绑定到元素本身，避免复制；<code>const</code> 让 x 只能读、不能改。两者合起来就是「不复制地只读遍历」。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q"><code>for (const auto&amp; x : v)</code> 里的 <code>&amp;</code> 和 <code>const</code> 分别在做什么？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="反过来理解也会出错：&amp; 是引用不是地址，const 也不等于复制。">A. <code>&amp;</code> 表示复制一份，<code>const</code> 表示可修改</button>
+          <button class="opt" data-ok="1">B. <code>&amp;</code> 让 x 绑定元素本身、不复制；<code>const</code> 让 x 只读</button>
+          <button class="opt" data-ok="0" data-why="<code>&amp;</code> 不需要配合指针，也不是取地址后必须解引用。">C. <code>&amp;</code> 表示取地址，必须写 <code>*x</code> 才能用</button>
+          <button class="opt" data-ok="0" data-why="const 只限制这个循环变量 x，不会禁止你之后再 push_back。">D. <code>const</code> 会让整个 vector 变成只读，之后不能 push_back</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m4">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m4" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 05 ==================== -->
+  <section class="view" id="view-m5">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">05</span>
+        <p class="kicker">阶段 2 · 关卡 05</p>
+        <h1>排序 std::sort</h1>
+        <p class="lead">sort 不是 vector 的成员函数，而是标准库里的算法。你只要给它一个范围：从 <code>begin()</code> 到 <code>end()</code>，它就把里面的元素按升序排好。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>先把三个零件认清：<code>#include &lt;algorithm&gt;</code> 提供 sort；<code>v.begin()</code> 指向第一个元素；<code>v.end()</code> 指向<strong>最后一个元素的后一格</strong>。两者圈出来的，就是整个 vector。</p>
+      </div>
+
+      <figure class="codeblock" data-code="m5-sort" data-file="sort.cpp"></figure>
+
+      <div class="note">
+        <span class="note-tag">end() 不是最后一个元素</span>
+        <p><code>end()</code> 是「末尾之后」的位置，类似数组的哨兵。它用来圈定范围，<strong>不能对 <code>*v.end()</code> 取值</strong>。最后一个元素还是要用 <code>v[v.size()-1]</code> 或 <code>v.back()</code>（后面会见到）。</p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="s2-table">
+          <thead><tr><th>写法</th><th>作用</th><th>注意</th></tr></thead>
+          <tbody>
+            <tr><td><code>std::sort(v.begin(), v.end());</code></td><td>升序排序，默认按 <code>&lt;</code> 比较</td><td>会改变 v 本身的顺序；size 不变</td></tr>
+            <tr><td><code>v.begin()</code></td><td>指向第一个元素</td><td>空 vector 时 begin() == end()</td></tr>
+            <tr><td><code>v.end()</code></td><td>指向最后一个元素的下一格</td><td>不是最后一个元素，不能解引用</td></tr>
+            <tr><td><code>#include &lt;algorithm&gt;</code></td><td>引入标准算法</td><td><code>&lt;vector&gt;</code> 不提供 sort</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>亲手排一次</h2>
+      <p class="sec-sub">点 sort，看每根柱子滑到自己的位置；换一组数据再来。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>排序台</h3></div>
+        <p class="lab-sub"><code>std::sort(v.begin(), v.end())</code> 会把当前数据原地排成升序。</p>
+        <div class="lab-body">
+          <div class="sort-stage" id="m5v-stage">
+            <div class="sort-bars" id="m5v-bars"></div>
+            <div class="sort-range"><span>begin()</span><span>end() · 最后一格的下一格</span></div>
+          </div>
+          <div class="sort-meta">
+            <span>v = <code id="m5v-arr"></code></span>
+            <span id="m5v-state">未排序</span>
+          </div>
+          <div class="lab-controls">
+            <div class="dataset">
+              <span class="tool-label">数据</span>
+              <button class="chip active" data-set="mixed">乱序</button>
+              <button class="chip" data-set="dup">有重复</button>
+              <button class="chip" data-set="sorted">已升序</button>
+            </div>
+            <button class="btn primary small" id="m5v-sort">std::sort(v.begin(), v.end())</button>
+            <button class="btn ghost small" id="m5v-reset">还原</button>
+          </div>
+          <div class="lab-log" id="m5v-log">
+            <div class="log-line">等待排序……</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <span class="note-tag">RM 里的「按面积排序」</span>
+        <p>检测框按面积排、轮廓按长度排，都会用到 sort。不过对象不像整数那样天生能比大小，需要额外告诉 sort「按哪个字段比」。这属于自定义比较规则，第 3 阶段会讲；现在先记住：<strong>排整数的默认行为是升序</strong>。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m5q1" data-explain="sort 接收一对迭代器圈定范围，<code>v.begin()</code> 到 <code>v.end()</code> 正好覆盖整个 vector。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">要把 <code>std::vector&lt;int&gt; v</code> 整个升序排序，正确写法是？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. <code>std::sort(v.begin(), v.end());</code></button>
+          <button class="opt" data-ok="0" data-why="vector 没有成员函数 v.sort()；sort 在标准算法里。">B. <code>v.sort();</code></button>
+          <button class="opt" data-ok="0" data-why="<code>v[0]</code> 和 <code>v[v.size()]</code> 是两个元素，不是一对范围；而且 v[size] 越界。">C. <code>std::sort(v[0], v[v.size()]);</code></button>
+          <button class="opt" data-ok="0" data-why="只排第一个元素没有意义；而且 sort 需要两个迭代器圈定范围。">D. <code>std::sort(v.begin());</code></button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m5q2" data-explain="sort 只是重新排列现有元素，不会增加或删除；元素个数不变，所以 size 仍然是原值。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">一个 size 为 5 的 vector 排序之后，size 会变成多少？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="排序不是去重，重复元素有几个还是几个。">A. 变小，因为重复元素被合并</button>
+          <button class="opt" data-ok="0" data-why="排序不会新增元素，也不会自动扩容。">B. 变大，因为排序需要额外空间</button>
+          <button class="opt" data-ok="1">C. 仍然是 5，只是顺序变了</button>
+          <button class="opt" data-ok="0" data-why="排序后 size 不会变成 0；元素还在，只是位置重排。">D. 变成 0，排序会清空原数据</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m5">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m5" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 06 ==================== -->
+  <section class="view" id="view-m6">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">06</span>
+        <p class="kicker">阶段 2 · 关卡 06</p>
+        <h1>二维 vector</h1>
+        <p class="lead">外层 vector 装「很多条轮廓」；每条轮廓本身又是一个 vector，装「很多个点」。它不是矩阵，每一行的长度可以不同。</p>
+        <div class="module-meta"><span>约 20 分钟</span><span>1 个实验台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="prose" style="margin-top:26px">
+        <p>在 RM 的视觉代码里，你会反复看到这一行。别被两层尖括号吓到，从里往外读：</p>
+      </div>
+
+      <div class="shape-eq">
+        std::vector&lt; std::vector&lt;cv::Point&gt; &gt; contours;
+        <span class="arrow-down">从里往外读 ↓</span>
+        <span class="shape-cn"><code>cv::Point</code> 是一个点 → <code>vector&lt;cv::Point&gt;</code> 是一串点（一条轮廓）→ 外面再套一层 vector，就是<strong>多条轮廓的集合</strong>。</span>
+      </div>
+
+      <figure class="codeblock" data-code="m6-nested" data-file="contours.cpp"></figure>
+
+      <div class="table-scroll">
+        <table class="s2-table">
+          <thead><tr><th>表达式</th><th>含义</th><th>类型感觉</th></tr></thead>
+          <tbody>
+            <tr><td><code>contours.size()</code></td><td>一共有几条轮廓</td><td>一个整数</td></tr>
+            <tr><td><code>contours[i]</code></td><td>第 i 条轮廓（它自己又是一个 vector）</td><td>一串点</td></tr>
+            <tr><td><code>contours[i].size()</code></td><td>第 i 条轮廓里有几个点</td><td>一个整数</td></tr>
+            <tr><td><code>contours[i][j]</code></td><td>第 i 条轮廓里的第 j 个点</td><td>一个 <code>Point</code></td></tr>
+            <tr><td><code>contours[i][j].x</code></td><td>这个点的横坐标</td><td>一个数</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note warn">
+        <span class="note-tag">它不是矩阵</span>
+        <p>二维数组/矩阵通常每一行长度相同；<code>vector&lt;vector&lt;Point&gt;&gt;</code> 的每一行是<strong>一条轮廓</strong>，每条轮廓的点数不一样，所以内层长度可以各不相同。别用「行 × 列」的固定思维去读它。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>点一条轮廓，再点一个点</h2>
+      <p class="sec-sub">外层数「有几条」，内层数「这条上有几个点」。点一下轮廓或圆点试试。</p>
+
+      <div class="lab">
+        <div class="lab-head"><span class="lab-tag">Lab · 实验台</span><h3>轮廓拆解器</h3></div>
+        <p class="lab-sub">想象这是 findContours 返回的三条轮廓。颜色只是示意，C++ 里存的是坐标。</p>
+        <div class="lab-body">
+          <div class="contour-wrap">
+            <div class="contour-canvas">
+              <svg id="m6v-svg" viewBox="0 0 560 320" role="img" aria-label="三条轮廓的示意图"></svg>
+              <div class="contour-legend"><span>点轮廓高亮 · 点圆点看坐标</span><span>示意坐标系</span></div>
+            </div>
+            <aside class="contour-side">
+              <div class="contour-list" id="m6v-list"></div>
+              <div class="contour-readout">
+                <div class="cr-row"><span>contours.size()</span><b>3</b></div>
+                <div class="cr-row"><span id="m6v-inner-label">contours[1].size()</span><b id="m6v-inner-size">6</b></div>
+                <div class="contour-eq"><code id="m6v-eq">contours[1][2]</code><b id="m6v-val">(385, 65)</b></div>
+                <p class="contour-note" id="m6v-note">外层第 2 条轮廓，内层第 3 个点。</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>两层都用范围 for 读</h2>
+      <figure class="codeblock" data-code="m6-iterate" data-file="iterate.cpp"></figure>
+      <div class="prose">
+        <p>外层每个 <code>contour</code> 是一条轮廓，内层每个 <code>p</code> 是一个点。两层都用 <code>const auto&amp;</code>，因为这里只读、不修改，而且点和轮廓都不该被复制。</p>
+        <p>如果只关心点数，也可以只写外层循环，再用 <code>contour.size()</code>；但要把每个点画出来，就需要双层循环。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m6q1" data-explain="外层 vector 装的是「很多条轮廓」，内层 vector 装的是一条轮廓上的「很多个点」。所以它是多条轮廓、每条由点组成，不是固定矩阵。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q"><code>std::vector&lt;std::vector&lt;cv::Point&gt;&gt; contours;</code> 描述的是什么形状？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 多条轮廓，每条轮廓是一串点</button>
+          <button class="opt" data-ok="0" data-why="如果是固定矩阵，每一行长度相同；这里的每条轮廓点数可以不同。">B. 一个固定行数和列数的二维表格</button>
+          <button class="opt" data-ok="0" data-why="外层是「多条」，不是一条；内层才是点。">C. 一条轮廓，里面只有两个点</button>
+          <button class="opt" data-ok="0" data-why="最里面是 Point，不是 vector；外层才是容器。">D. 一个点，坐标是 (vector, vector)</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m6q2" data-explain="<code>contours[2]</code> 是第 3 条轮廓（下标从 0 开始），<code>[0]</code> 是这条轮廓上的第 1 个点。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q"><code>contours[2][0]</code> 表示什么？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 第 3 条轮廓的第 1 个点</button>
+          <button class="opt" data-ok="0" data-why="2 是外层下标（第 3 条轮廓），不是点的横坐标。">B. 所有轮廓里横坐标为 2 的点</button>
+          <button class="opt" data-ok="0" data-why="顺序反了：先选轮廓，再选这条轮廓里的点。">C. 第 1 条轮廓的第 3 个点</button>
+          <button class="opt" data-ok="0" data-why="<code>contours[2]</code> 是一条轮廓，不是单个点；再加 [0] 才是点。">D. 整个第 3 条轮廓</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m6">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">两道检验都答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m6" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 关卡 07 ==================== -->
+  <section class="view" id="view-m7">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">07</span>
+        <p class="kicker">阶段 2 · 关卡 07</p>
+        <h1>实战：读到 -1 为止</h1>
+        <p class="lead">把前面六关焊起来：数量事先不知道，读到 <code>-1</code> 就停。收进 vector 后，输出总数、升序结果，以及所有大于平均值的数。</p>
+        <div class="module-meta"><span>约 40 分钟</span><span>1 个实战台</span><span>2 道随堂检验</span></div>
+      </header>
+
+      <div class="task-card">
+        <div class="task-head"><span>Exercise · 本关任务</span><b>未知数量的一串数</b></div>
+        <div class="task-body">
+          <div class="task-line"><span class="t-label">输入</span><span>一整数序列，数量事先不知道，以 <code>-1</code> 结束。<strong><code>-1</code> 本身不参与统计。</strong></span></div>
+          <div class="task-line"><span class="t-label">输出</span><span>① 一共有多少个数；② 从小到大排序后的序列；③ 所有大于平均值的数。</span></div>
+          <div class="task-sample">
+            <div><span>输入示例</span><code>4 1 7 3 -1</code></div>
+            <div><span>输出示例</span><code>4<br>1 3 4 7<br>4 7</code></div>
+          </div>
+          <p class="lab-hint" style="margin-top:2px">这组数的平均值是 3.75；大于 3.75 的是 4 和 7。平均值本身不要求输出。</p>
+        </div>
+      </div>
+
+      <div class="step-strip">
+        <div class="step-tile"><span class="st-num">STEP 01</span><b>边读边收</b><span>读一个，不是 -1 就 push_back，再读下一个。</span></div>
+        <div class="step-tile"><span class="st-num">STEP 02</span><b>数 + 排序</b><span>size() 给总数；sort(begin, end) 给升序。</span></div>
+        <div class="step-tile"><span class="st-num">STEP 03</span><b>算平均再筛</b><span>求和除以 size；再遍历一次挑大于平均的数。</span></div>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">01</span>读入的骨架</h2>
+      <figure class="codeblock" data-code="m7-read" data-file="read.cpp"></figure>
+      <div class="note">
+        <span class="note-tag">为什么要读两次</span>
+        <p>循环开始前先读第一个数，才能判断它是不是终止符；进入循环后，先 <code>push_back</code> 当前这个数，再读下一个。这样 <code>-1</code> 永远不会被放进 vector。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">02</span>把 8 个空补完整</h2>
+      <p class="sec-sub">按你选的代码真实模拟执行。选错会给出具体原因，不会糊弄过去。</p>
+
+      <div class="builder" id="m7-builder">
+        <div class="builder-head">
+          <div><span class="lab-tag">Lab · 实战台</span><h3>编译并运行你的写法</h3></div>
+          <p class="builder-hint">8 个空全选对，并且总数、升序、大于平均、终止符处理都正确，才会 4/4 通过。</p>
+        </div>
+
+        <div class="builder-toolbar">
+          <div class="dataset">
+            <span class="tool-label">测试数据</span>
+            <button class="chip active" data-set="mixed">混合</button>
+            <button class="chip" data-set="neg">全负数</button>
+            <button class="chip" data-set="tie">平均撞元素</button>
+            <button class="chip" data-set="single">单个数</button>
+            <button class="chip" data-set="trail">带尾随数据</button>
+          </div>
+          <span class="lab-hint">每种都以 -1 结束</span>
+        </div>
+
+        <div class="input-strip">
+          <span class="tool-label">输入</span>
+          <code id="m7-stream">4 1 7 3 -1</code>
+        </div>
+
+        <div class="prog">
+          <div class="prog-head"><span class="prog-file">main.cpp</span><span class="prog-tag">你的程序</span></div>
+          <div class="prog-body">
+            <div class="prog-line"><span class="pln">1</span><span class="ptxt"><span class="kw">#include</span> &lt;iostream&gt;</span></div>
+            <div class="prog-line"><span class="pln">2</span><span class="ptxt"><span class="kw">#include</span> &lt;vector&gt;</span></div>
+            <div class="prog-line"><span class="pln">3</span><span class="ptxt"><span class="kw">#include</span> &lt;algorithm&gt;</span></div>
+            <div class="prog-line"><span class="pln">4</span><span class="ptxt"><span class="kw">using namespace</span> std;</span></div>
+            <div class="prog-line"><span class="pln">5</span><span class="ptxt"> </span></div>
+            <div class="prog-line"><span class="pln">6</span><span class="ptxt"><span class="ty">int</span> main() {</span></div>
+            <div class="prog-line"><span class="pln">7</span><span class="ptxt">    <span class="ty">int</span> x;</span></div>
+            <div class="prog-line"><span class="pln">8</span><span class="ptxt">    vector&lt;<select class="blank" data-build="vecType" aria-label="vector 的元素类型"><option value="">选择</option><option value="int">int</option><option value="vector&lt;int&gt;">vector&lt;int&gt;</option><option value="string">string</option></select>&gt; v;  <span class="cm">// 空 vector</span></span></div>
+            <div class="prog-line"><span class="pln">9</span><span class="ptxt">    cin &gt;&gt; x;</span></div>
+            <div class="prog-line"><span class="pln">10</span><span class="ptxt">    <span class="kw">while</span> (x != <select class="blank" data-build="sentinel" aria-label="终止符"><option value="">选择</option><option value="-1">-1</option><option value="0">0</option><option value="10">10</option></select>) {</span></div>
+            <div class="prog-line"><span class="pln">11</span><span class="ptxt">        v.<select class="blank" data-build="append" aria-label="向 vector 添加元素"><option value="">选择</option><option value="push_back">push_back</option><option value="push_front">push_front</option><option value="pop_back">pop_back</option></select>(x);</span></div>
+            <div class="prog-line"><span class="pln">12</span><span class="ptxt">        cin &gt;&gt; x;</span></div>
+            <div class="prog-line"><span class="pln">13</span><span class="ptxt">    }</span></div>
+            <div class="prog-line"><span class="pln">14</span><span class="ptxt"> </span></div>
+            <div class="prog-line"><span class="pln">15</span><span class="ptxt">    cout &lt;&lt; v.<select class="blank" data-build="count" aria-label="取元素个数"><option value="">选择</option><option value="size">size</option><option value="length">length</option><option value="count">count</option></select>() &lt;&lt; endl;</span></div>
+            <div class="prog-line"><span class="pln">16</span><span class="ptxt"> </span></div>
+            <div class="prog-line"><span class="pln">17</span><span class="ptxt">    sort(v.<select class="blank" data-build="begin" aria-label="起始位置"><option value="">选择</option><option value="begin">begin</option><option value="first">first</option><option value="head">head</option></select>(), v.<select class="blank" data-build="end" aria-label="结束位置"><option value="">选择</option><option value="end">end</option><option value="last">last</option><option value="tail">tail</option></select>());</span></div>
+            <div class="prog-line"><span class="pln">18</span><span class="ptxt">    <span class="kw">for</span> (<span class="ty">int</span> i = 0; i &lt; v.size(); i++) cout &lt;&lt; v[i] &lt;&lt; <span class="st">" "</span>;</span></div>
+            <div class="prog-line"><span class="pln">19</span><span class="ptxt">    cout &lt;&lt; endl;</span></div>
+            <div class="prog-line"><span class="pln">20</span><span class="ptxt"> </span></div>
+            <div class="prog-line"><span class="pln">21</span><span class="ptxt">    <span class="ty">double</span> sum = 0;</span></div>
+            <div class="prog-line"><span class="pln">22</span><span class="ptxt">    <span class="kw">for</span> (<select class="blank wide loop" data-build="avgLoop" aria-label="计算总和时的循环头"><option value="">选择循环头</option><option value="const auto&amp; x : v">const auto&amp; x : v</option><option value="auto x : v">auto x : v</option><option value="int i = 0; i &lt;= v.size(); i++">int i = 0; i &lt;= v.size(); i++</option></select>) sum += x;</span></div>
+            <div class="prog-line"><span class="pln">23</span><span class="ptxt">    <span class="ty">double</span> avg = sum / v.size();</span></div>
+            <div class="prog-line"><span class="pln">24</span><span class="ptxt"> </span></div>
+            <div class="prog-line"><span class="pln">25</span><span class="ptxt">    <span class="kw">for</span> (<span class="ty">const</span> <span class="ty">auto</span>&amp; x : v) {</span></div>
+            <div class="prog-line"><span class="pln">26</span><span class="ptxt">        <span class="kw">if</span> (x <select class="blank" data-build="cmp" aria-label="与平均值比较"><option value="">选择</option><option value="&gt;">&gt;</option><option value="&gt;=">&gt;=</option><option value="&lt;">&lt;</option></select> avg) cout &lt;&lt; x &lt;&lt; <span class="st">" "</span>;</span></div>
+            <div class="prog-line"><span class="pln">27</span><span class="ptxt">    }</span></div>
+            <div class="prog-line"><span class="pln">28</span><span class="ptxt">    <span class="kw">return</span> 0;</span></div>
+            <div class="prog-line"><span class="pln">29</span><span class="ptxt">}</span></div>
+          </div>
+        </div>
+
+        <div class="lab-controls">
+          <button class="btn primary" id="m7-run">编译并运行</button>
+          <button class="btn ghost small" id="m7-reset">清空填空</button>
+          <span class="lab-hint">按你选出的代码模拟执行，不会真的连编译器</span>
+        </div>
+
+        <div class="console">
+          <div class="console-head"><span>程序输出</span><span class="score-pill" id="m7-score">0 / 4</span></div>
+          <div class="console-body" id="m7-console"><div class="c-line dim">等待运行……</div></div>
+          <div class="console-hints" id="m7-hints"></div>
+        </div>
+      </div>
+
+      <details class="solution">
+        <summary>卡住了？展开参考解</summary>
+        <div class="solution-body">
+          <figure class="codeblock" data-code="m7-ref" data-file="main.cpp"></figure>
+          <p class="sol-note"><b>提示：</b>参考解完整输出排序后的整行。没有大于平均值的数时，最后一行会是空行，这是正常的。</p>
+        </div>
+      </details>
+
+      <div class="note quiet">
+        <span class="note-tag">边界情况</span>
+        <p>如果输入可能一个数都没有（一上来就是 <code>-1</code>），那么 <code>sum / v.size()</code> 会除以 0。真实工程里要先判断 <code>v.size() == 0</code>，直接返回。本关的测试数据都至少有一个数，先把这个主流程跑通。</p>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">03</span>随堂检验</h2>
+
+      <div class="quiz" data-quiz="m7q1" data-explain="读到 -1 就停止，-1 不入 vector；后面的 100、200 也不会被读取。所以 v 里只有 3 和 9，size 为 2。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 01</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">输入流是 <code>3 9 -1 100 200</code>。按正确写法结束后，vector 的 <code>size()</code> 是多少？</p>
+        <div class="options">
+          <button class="opt" data-ok="0" data-why="把 -1 也算进去才会得到 3；终止符不能入 vector。">A. 3</button>
+          <button class="opt" data-ok="1">B. 2</button>
+          <button class="opt" data-ok="0" data-why="读到 -1 已经停了，后面的 100、200 不会被读取。">C. 5</button>
+          <button class="opt" data-ok="0" data-why="-1 是终止信号，不是数据；而且后面的数会被忽略。">D. 4</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="quiz" data-quiz="m7q2" data-explain="如果 sum 是 int，<code>sum / v.size()</code> 会做整数除法，小数部分直接被砍掉；把 sum 声明为 double，或先强制转换，才能得到真实平均值。">
+        <div class="quiz-head"><span class="quiz-label">随堂检验 02</span><span class="quiz-state">待作答</span></div>
+        <p class="quiz-q">如果把参考解里的 <code>double sum = 0;</code> 改成 <code>int sum = 0;</code>，<code>sum / v.size()</code> 会有什么问题？</p>
+        <div class="options">
+          <button class="opt" data-ok="1">A. 整数除法会砍掉小数，平均值不准</button>
+          <button class="opt" data-ok="0" data-why="语法本身能通过，问题在计算结果。">B. 直接编译失败</button>
+          <button class="opt" data-ok="0" data-why="sum 的类型不会影响 vector 里元素的个数。">C. vector 会被清空</button>
+          <button class="opt" data-ok="0" data-why="这不会自动四舍五入，而是直接截断小数部分。">D. 会自动四舍五入，没有影响</button>
+        </div>
+        <div class="quiz-fb" aria-live="polite"></div>
+      </div>
+
+      <div class="complete-bar" data-module="m7">
+        <div class="complete-copy">
+          <b>本关进度</b>
+          <span class="complete-note">实战台 4/4 通过 + 两道检验答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="m7" disabled>完成本关 <span class="arr">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 验收 ==================== -->
+  <section class="view" id="view-final">
+    <div class="view-inner">
+      <header class="module-head">
+        <span class="ghost-num">08</span>
+        <p class="kicker">阶段 2 · 验收</p>
+        <h1>三条标准，逐条自证</h1>
+        <p class="lead">这一关没有新知识，只有三张自证题。三条都过、且前面七关完成，就能领阶段 2 的通关证书。</p>
+        <div class="module-meta"><span>约 15 分钟</span><span>3 条验收</span><span>通关证书</span></div>
+      </header>
+
+      <div class="accept-list">
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 01</span><span class="accept-status" id="accept-status-1">待检验</span></div>
+          <h3>能处理「数量事先不知道」的数据</h3>
+          <p>数量不定时，不靠猜上限，而是用能增长的容器接住；终止符不能被混进数据。</p>
+          <div class="quiz" data-quiz="fq1" data-explain="vector 可以先声明为空，再随着 push_back 增长；循环条件让 -1 作为终止符，先判断、后加入，所以 -1 不会进入容器。这正是「数量未知」场景的标准解法。">
+            <div class="quiz-head"><span class="quiz-label">自证 01</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q">下面这段读入逻辑，为什么能处理「数量事先不知道」的数据？</p>
+            <pre class="mini-code" data-code="fq1"></pre>
+            <div class="options">
+              <button class="opt" data-ok="1">A. vector 可以随 push_back 增长；先判断 <code>x != -1</code>，所以 -1 不会被存入</button>
+              <button class="opt" data-ok="0" data-why="这段代码没有写死 10 个位置；vector 会按实际数量增长。">B. 它其实最多只能存 10 个数</button>
+              <button class="opt" data-ok="0" data-why="push_back 只负责追加，不会自动排序。">C. push_back 会自动把数据排成升序</button>
+              <button class="opt" data-ok="0" data-why="循环条件是 x != -1，读到 0 还会继续。">D. 循环读到 0 才会停止</button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 02</span><span class="accept-status" id="accept-status-2">待检验</span></div>
+          <h3>能写 <code>for (const auto&amp; x : v)</code> 并解释 <code>&amp;</code></h3>
+          <p>不只会抄，还要知道自己写下的每个词在干什么。</p>
+          <div class="quiz" data-quiz="fq2" data-explain="&amp; 让 x 成为元素的引用，不复制；const 让 x 只读。合起来就是「不复制地读每个元素」。如果省略 &amp;，x 是副本；如果去掉 const，就可以通过 x 修改元素。">
+            <div class="quiz-head"><span class="quiz-label">自证 02</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q"><code>for (const auto&amp; x : v)</code> 的正确解释是？</p>
+            <div class="options">
+              <button class="opt" data-ok="1">A. 逐个只读地访问元素；<code>&amp;</code> 表示引用、不复制，<code>const</code> 表示不能通过 x 修改元素</button>
+              <button class="opt" data-ok="0" data-why="&amp; 不是复制；恰恰相反，它避免了复制。">B. <code>&amp;</code> 表示每个元素先复制一份，<code>const</code> 表示副本可改</button>
+              <button class="opt" data-ok="0" data-why="这里的 &amp; 是引用声明，不是取地址运算符，不需要配合 * 解引用。">C. <code>&amp;</code> 是取地址，必须写 <code>*x</code> 才能访问元素</button>
+              <button class="opt" data-ok="0" data-why="const 只作用于循环变量 x，不会把整个 vector 冻结。">D. 它会把整个 vector 变成只读，之后不能 push_back</button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="accept-card">
+          <div class="accept-head"><span class="accept-num">标准 03</span><span class="accept-status" id="accept-status-3">待检验</span></div>
+          <h3>看到 <code>std::vector&lt;std::vector&lt;cv::Point&gt;&gt;</code> 能说出是什么形状</h3>
+          <p>能把两层容器从里往外拆开，并指出每一层在数什么。</p>
+          <div class="quiz" data-quiz="fq3" data-explain="里层 vector<cv::Point> 是一条轮廓（一串点），外层 vector 把它们装在一起，所以是多条轮廓。contours.size() 是轮廓条数，contours[i].size() 是第 i 条轮廓的点数。">
+            <div class="quiz-head"><span class="quiz-label">自证 03</span><span class="quiz-state">待作答</span></div>
+            <p class="quiz-q"><code>std::vector&lt;std::vector&lt;cv::Point&gt;&gt; contours;</code> 是什么？</p>
+            <div class="options">
+              <button class="opt" data-ok="1">A. 多条轮廓；每条轮廓是一串 <code>cv::Point</code>，不同轮廓的点数可以不同</button>
+              <button class="opt" data-ok="0" data-why="它不是固定行列的矩阵；内层长度随每条轮廓的点数变化。">B. 一个固定 2 × 2 的坐标矩阵</button>
+              <button class="opt" data-ok="0" data-why="外层装的是多条轮廓，不是一条；每条内层才是一串点。">C. 一条轮廓，里面只有两个点</button>
+              <button class="opt" data-ok="0" data-why="最内层是 Point，代表一个点；不是坐标里又套 vector。">D. 一个点，它的 x、y 坐标各是一个 vector</button>
+            </div>
+            <div class="quiz-fb" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-gate" id="certGate">
+        <span class="cg-icon">02</span>
+        <div>
+          <b>通关证书尚未解锁</b>
+          <span id="certGateText">完成全部 7 关，并答对上面 3 条验收后解锁。</span>
+        </div>
+      </div>
+
+      <div class="cert-wrap" id="certWrap" hidden>
+        <div class="cert" id="certificate">
+          <div class="cert-top">
+            <span class="cert-kicker">ROBOMASTER · ALGORITHM TEAM</span>
+            <span class="cert-seal">02</span>
+          </div>
+          <p class="cert-stage">STAGE 02 · ARRAYS &amp; VECTOR</p>
+          <h2>通关证书</h2>
+          <p class="cert-line">完成阶段 2 的全部学习、实战与验收</p>
+          <div class="cert-rule"></div>
+          <p class="cert-note">已掌握：固定数组与 vector · push_back · size 与下标 · 范围 for 与引用 · const auto&amp; · std::sort · 二维 vector 与轮廓。</p>
+          <div class="cert-bottom">
+            <span id="certDate">—</span>
+            <span class="cert-sign">让数据装得下、找得到、排得齐。</span>
+          </div>
+        </div>
+        <div class="cert-actions"><button class="btn small" id="printCert">打印 / 保存为 PDF</button></div>
+      </div>
+
+      <div class="complete-bar" data-module="final">
+        <div class="complete-copy">
+          <b>通关条件</b>
+          <span class="complete-note">7 关全部完成 + 3 条验收全部答对后解锁</span>
+        </div>
+        <button class="btn primary" data-complete="final" disabled>领取通关证书</button>
+      </div>
+
+      <h2 class="sec-title"><span class="sec-idx">Σ</span>一页速查</h2>
+      <dl class="glossary">
+        <div class="term-row"><dt>C 风格数组</dt><dd><code>int a[10];</code> 一出生就固定长度，下标从 0 到 9；没有内建的长度查询。</dd></div>
+        <div class="term-row"><dt>std::vector</dt><dd>标准库的动态数组；可以随 <code>push_back</code> 增长，自己记录 <code>size()</code>。</dd></div>
+        <div class="term-row"><dt>push_back</dt><dd>在 vector 尾部追加一个元素；顺序保留，size 加一。</dd></div>
+        <div class="term-row"><dt>size()</dt><dd>返回当前元素个数；空 vector 的 size 是 0。</dd></div>
+        <div class="term-row"><dt>下标</dt><dd><code>v[i]</code> 访问第 i 个元素；i 从 0 开始，合法范围是 0 到 size-1。</dd></div>
+        <div class="term-row"><dt>越界</dt><dd>访问不存在的下标。C++ 不自动检查，属于未定义行为，结果不可依赖。</dd></div>
+        <div class="term-row"><dt>范围 for</dt><dd><code>for (auto x : v)</code> 依次取出每个元素；不需要自己写下标。</dd></div>
+        <div class="term-row"><dt>auto</dt><dd>让编译器根据元素类型推断 x 的类型；遍历 vector&lt;int&gt; 时 x 就是 int。</dd></div>
+        <div class="term-row"><dt>引用 &amp;</dt><dd>给已有元素起一个别名。改引用就是改原元素，不产生副本。</dd></div>
+        <div class="term-row"><dt>const auto&amp;</dt><dd>只读引用：不复制元素，也不能通过 x 修改。读遍历的首选。</dd></div>
+        <div class="term-row"><dt>begin() / end()</dt><dd>分别指向第一个元素和「最后一个元素的下一格」，合起来圈定整个 vector。</dd></div>
+        <div class="term-row"><dt>std::sort</dt><dd>标准算法，接收一对迭代器，把范围内的元素按 <code>&lt;</code> 升序排列。</dd></div>
+        <div class="term-row"><dt>二维 vector</dt><dd><code>vector&lt;vector&lt;T&gt;&gt;</code>，外层装若干内层 vector；每行长度可以不同。</dd></div>
+        <div class="term-row"><dt>轮廓 contour</dt><dd>一条边界，由一串点组成；多条轮廓就是 <code>vector&lt;vector&lt;Point&gt;&gt;</code>。</dd></div>
+        <div class="term-row"><dt>cv::Point</dt><dd>OpenCV 的点类型，含有 <code>x</code>、<code>y</code> 两个坐标；本阶段先把它当成「一个点」。</dd></div>
+        <div class="term-row"><dt>终止符 -1</dt><dd>约定用来表示「输入结束」的值；判断通过后不把它放进数据容器。</dd></div>
+      </dl>
+
+      <div class="next-stage">
+        <span class="ns-mark">→</span>
+        <div>
+          <h3>接下来会发生什么</h3>
+          <p>阶段 3 / 5 会继续回答：「引用和指针到底怎么工作？」为什么函数参数加上 <code>&amp;</code> 就能改外部变量，<code>const int* a</code> 又是什么。到那时，今天用的 <code>&amp;</code> 会被彻底拆开；现在先把 vector 走熟。</p>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span>RM 算法组 · 阶段 2「数组与 vector」</span>
+        <span>完成进度自动保存在本机</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   阶段 2 · 数组与 std::vector
+   单文件学习页：路由、进度、检验、六个实验台、实战编译模拟
+   ============================================================ */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const esc = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
+const MODULES = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+const MODULE_NAMES = {
+  m1: '固定数组 vs vector',
+  m2: '声明与 push_back',
+  m3: 'size 与下标',
+  m4: '范围 for 与 &',
+  m5: '排序 std::sort',
+  m6: '二维 vector',
+  m7: '实战：读到 -1'
+};
+const STORE_KEY = 'rm-vec-stage2-v1';
+
+/* ---------------- 代码块内容 ---------------- */
+
+const CODES = {
+  'm1-compare': `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    // 1) C-style array: length is fixed when it is born
+    int a[10];
+
+    // 2) vector: starts empty, grows when needed
+    vector<int> v;
+
+    for (int i = 0; i < 6; ++i) {
+        a[i] = i * 10;
+        v.push_back(i * 10);
+    }
+
+    cout << "array: ";
+    for (int i = 0; i < 6; ++i) cout << a[i] << " ";
+    cout << endl;
+
+    cout << "vector size = " << v.size() << endl;
+    return 0;
+}`,
+
+  'm2-push': `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v;          // empty: size = 0
+
+    v.push_back(7);         // {7}
+    v.push_back(3);         // {7, 3}
+    v.push_back(9);         // {7, 3, 9}
+
+    cout << v.size() << endl;   // 3
+    cout << v[0] << endl;       // 7
+    return 0;
+}`,
+
+  'm2q1': `vector<int> v;
+v.push_back(2);
+v.push_back(5);
+v.push_back(5);
+cout << v.size();`,
+
+  'm3-index': `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v = {12, 5, 8, 20, 3};
+    // index:          0  1  2   3  4
+
+    cout << v[0] << endl;              // 12
+    cout << v[4] << endl;              // 3
+    cout << v[v.size() - 1] << endl;   // 3
+    cout << v.size() << endl;          // 5
+    return 0;
+}`,
+
+  'm4-loops': `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v = {2, 4, 6};
+
+    // 1) copy: x is a copy, v stays {2, 4, 6}
+    for (auto x : v) {
+        x *= 2;
+    }
+
+    // 2) reference: x is an alias, v becomes {4, 8, 12}
+    for (auto& x : v) {
+        x *= 2;
+    }
+
+    // 3) const reference: read only, no copy
+    int sum = 0;
+    for (const auto& x : v) {
+        sum += x;
+    }
+
+    cout << sum << endl;  // 24
+    return 0;
+}`,
+
+  'm5-sort': `#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v = {5, 1, 4, 2, 8, 3};
+
+    sort(v.begin(), v.end());   // 升序
+    for (int x : v) cout << x << " ";
+    cout << endl;               // 1 2 3 4 5 8
+
+    return 0;
+}`,
+
+  'm6-nested': `#include <iostream>
+#include <vector>
+using namespace std;
+
+// In OpenCV this is: vector<vector<cv::Point>> contours;
+struct Point { int x; int y; };
+
+int main() {
+    // outer vector: several contours
+    // inner vector: the points of one contour
+    vector<vector<Point>> contours;
+
+    contours.push_back({ {10, 20}, {30, 40}, {50, 60} });
+    contours.push_back({ {5, 5}, {15, 25} });
+
+    cout << contours.size() << endl;      // 2 contours
+    cout << contours[0].size() << endl;   // 3 points
+    cout << contours[1][0].x << endl;     // 5
+    return 0;
+}`,
+
+  'm6-iterate': `for (int i = 0; i < contours.size(); ++i) {
+    cout << "contour " << i << ": ";
+    for (const auto& p : contours[i]) {
+        cout << "(" << p.x << ", " << p.y << ") ";
+    }
+    cout << endl;
+}`,
+
+  'm7-read': `vector<int> v;
+int x;
+cin >> x;
+
+while (x != -1) {
+    v.push_back(x);
+    cin >> x;
+}`,
+
+  'm7-ref': `#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    vector<int> v;
+    int x;
+
+    cin >> x;
+    while (x != -1) {
+        v.push_back(x);
+        cin >> x;
+    }
+
+    cout << v.size() << endl;
+
+    sort(v.begin(), v.end());
+    for (int i = 0; i < v.size(); i++) cout << v[i] << " ";
+    cout << endl;
+
+    double sum = 0;
+    for (const auto& x : v) sum += x;
+    double avg = sum / v.size();
+
+    for (const auto& x : v) {
+        if (x > avg) cout << x << " ";
+    }
+    return 0;
+}`,
+
+  'fq1': `vector<int> v;
+int x;
+cin >> x;
+
+while (x != -1) {
+    v.push_back(x);
+    cin >> x;
+}`
+};
+
+/* ---------------- 语法着色 ---------------- */
+
+const TOKEN_RE = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(^[ \t]*#[^\n]*)|(\b(?:int|double|void|char|bool|float|const|auto|unsigned|long|short|vector|string|Point|size_t)\b)|(\b(?:return|if|else|for|while|true|false|using|namespace|break|continue)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*(?=\s*\())/gm;
+
+function highlight(src) {
+  return esc(src).replace(TOKEN_RE, (match, com, str, pp, type, kw, num, fn) => {
+    if (com) return `<span class="tok-com">${com}</span>`;
+    if (str) return `<span class="tok-str">${str}</span>`;
+    if (pp) return `<span class="tok-pp">${pp}</span>`;
+    if (type) return `<span class="tok-type">${type}</span>`;
+    if (kw) return `<span class="tok-kw">${kw}</span>`;
+    if (num) return `<span class="tok-num">${num}</span>`;
+    if (fn) return `<span class="tok-fn">${fn}</span>`;
+    return match;
+  });
+}
+
+function renderCodes() {
+  $$('[data-code]').forEach((el) => {
+    const src = CODES[el.dataset.code];
+    if (typeof src !== 'string') return;
+
+    if (el.classList.contains('codeblock')) {
+      const file = el.dataset.file || 'main.cpp';
+      el.innerHTML = `<figcaption class="code-head"><span class="code-mark"></span><span class="code-file">${esc(file)}</span><button class="copy-btn" type="button">复制</button></figcaption><pre><code>${highlight(src)}</code></pre>`;
+      const btn = el.querySelector('.copy-btn');
+      const pre = el.querySelector('pre');
+      btn.addEventListener('click', async () => {
+        const ok = await copyText(pre.textContent);
+        showToast(ok ? '已复制这段代码' : '复制失败，请手动选择');
+      });
+    } else {
+      el.textContent = src;
+      el.innerHTML = highlight(src);
+    }
+  });
+
+  $$('pre.mini-code').forEach((pre) => {
+    if (pre.dataset.code && CODES[pre.dataset.code]) return;
+    pre.innerHTML = highlight(pre.textContent);
+  });
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* ---------------- 进度状态 ---------------- */
+
+function defaultState() {
+  return {
+    done: { m1: false, m2: false, m3: false, m4: false, m5: false, m6: false, m7: false, final: false },
+    solved: {},
+    certified: false,
+    certDate: '',
+    build: {},
+    buildPassed: false
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultState();
+    const s = JSON.parse(raw);
+    const d = defaultState();
+    return {
+      done: { ...d.done, ...(s.done || {}) },
+      solved: s.solved || {},
+      certified: !!s.certified,
+      certDate: s.certDate || '',
+      build: s.build || {},
+      buildPassed: !!s.buildPassed
+    };
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+let state = loadState();
+
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  } catch (e) { /* 本地存储不可用时静默降级 */ }
+}
+
+let toastTimer = 0;
+function showToast(msg) {
+  const el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---------------- 路由与侧栏 ---------------- */
+
+const VIEWS = ['home', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'final'];
+
+function closeMenu() {
+  $('#sidebar').classList.remove('open');
+  $('#scrim').classList.remove('show');
+  const btn = $('#menuToggle');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-label', '打开关卡目录');
+  btn.textContent = '☰';
+}
+
+function setView(name) {
+  $$('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('.nav-item').forEach((a) => a.classList.toggle('active', a.dataset.nav === name));
+
+  const view = $('#view-' + name);
+  if (view) {
+    view.classList.remove('rise');
+    void view.offsetWidth;
+    view.classList.add('rise');
+  }
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  updateCompleteBars();
+  closeMenu();
+}
+
+function route() {
+  let name = location.hash.replace(/^#\/?/, '') || 'home';
+
+  if (name === 'map') {
+    setView('home');
+    setTimeout(() => {
+      const map = $('#map');
+      if (map) map.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+    return;
+  }
+
+  if (!VIEWS.includes(name)) name = 'home';
+  setView(name);
+}
+
+/* ---------------- 检验引擎 ---------------- */
+
+function initQuizzes() {
+  $$('.quiz').forEach((quiz) => {
+    const qid = quiz.dataset.quiz;
+    const already = !!state.solved[qid];
+    const feedback = quiz.querySelector('.quiz-fb');
+    const stateEl = quiz.querySelector('.quiz-state');
+    const good = quiz.querySelector('.opt[data-ok="1"]');
+
+    if (already) {
+      quiz.classList.add('solved');
+      if (good) good.classList.add('correct');
+      if (stateEl) stateEl.textContent = '已答对';
+      if (feedback) {
+        feedback.innerHTML = '<span class="fb-ok">✓ 已通过。</span>' + (quiz.dataset.explain || '');
+        feedback.classList.add('show');
+      }
+    }
+
+    quiz.querySelectorAll('.opt').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        if (quiz.classList.contains('solved')) return;
+        const ok = opt.dataset.ok === '1';
+
+        quiz.querySelectorAll('.opt').forEach((o) => o.classList.remove('wrong'));
+        opt.classList.remove('wrong');
+
+        if (ok) {
+          quiz.querySelectorAll('.opt').forEach((o) => o.classList.remove('correct'));
+          opt.classList.add('correct');
+          quiz.classList.add('solved');
+          if (stateEl) stateEl.textContent = '已答对';
+          if (feedback) {
+            feedback.innerHTML = '<span class="fb-ok">✓ 正确。</span>' + (quiz.dataset.explain || '');
+            feedback.classList.add('show');
+          }
+          state.solved[qid] = true;
+          save();
+          updateAll();
+          showToast('答对了，本关解锁进度 +1');
+        } else {
+          opt.classList.add('wrong');
+          if (feedback) {
+            feedback.innerHTML = '<span class="fb-no">再想想。</span>' + (opt.dataset.why || '');
+            feedback.classList.add('show');
+          }
+          showToast('还不对，看看下面的解释');
+        }
+      });
+    });
+  });
+}
+
+/* ---------------- 完成按钮与通关 ---------------- */
+
+function quizzesIn(m) {
+  const view = $('#view-' + m);
+  return view ? $$('.quiz', view) : [];
+}
+
+function solvedCount(m) {
+  return quizzesIn(m).filter((q) => state.solved[q.dataset.quiz]).length;
+}
+
+function isModuleReady(m) {
+  const qs = quizzesIn(m);
+  const allQuiz = qs.length > 0 && qs.every((q) => state.solved[q.dataset.quiz]);
+  if (m === 'm7') return allQuiz && state.buildPassed;
+  return allQuiz;
+}
+
+function allModulesDone() {
+  return MODULES.every((m) => !!state.done[m]);
+}
+
+function finalQuizReady() {
+  const qs = quizzesIn('final');
+  return qs.length === 3 && qs.every((q) => state.solved[q.dataset.quiz]);
+}
+
+function canIssueCertificate() {
+  return allModulesDone() && finalQuizReady();
+}
+
+function updateCompleteBars() {
+  $$('.complete-bar').forEach((bar) => {
+    const m = bar.dataset.module;
+    const note = bar.querySelector('.complete-note');
+    const btn = bar.querySelector('[data-complete]');
+    if (!note || !btn) return;
+
+    const done = m === 'final' ? state.certified : !!state.done[m];
+    bar.classList.toggle('done', done);
+
+    if (done) {
+      btn.disabled = true;
+      btn.textContent = m === 'final' ? '已通关 ✓' : '已完成 ✓';
+      note.textContent = m === 'final' ? '阶段 2 通关证书已领取' : '本关已完成';
+      return;
+    }
+
+    if (m === 'final') {
+      const left = MODULES.filter((x) => !state.done[x]).length;
+      const fq = solvedCount('final');
+      if (left > 0) {
+        btn.disabled = true;
+        note.textContent = `还差 ${left} 关未完成 · 不能领取证书`;
+      } else if (fq < 3) {
+        btn.disabled = true;
+        note.textContent = `7 关完成 · 验收 ${fq}/3`;
+      } else {
+        btn.disabled = false;
+        note.textContent = '全部条件已满足 · 点击领取证书';
+      }
+      return;
+    }
+
+    const fq = solvedCount(m);
+    const total = quizzesIn(m).length;
+    const ready = isModuleReady(m);
+    btn.disabled = !ready;
+
+    if (ready) {
+      btn.innerHTML = '完成本关 <span class="arr">→</span>';
+      note.textContent = m === 'm7' ? '实战 4/4 · 两道检验通过' : '两道检验通过';
+    } else if (m === 'm7') {
+      note.textContent = `${state.buildPassed ? '实战 4/4 ✓' : '实战未通过'} · 检验 ${fq}/${total}`;
+    } else {
+      note.textContent = `检验 ${fq}/${total} · 答对全部后解锁`;
+    }
+  });
+}
+
+function updateAcceptStatuses() {
+  for (let i = 1; i <= 3; i++) {
+    const el = $('#accept-status-' + i);
+    if (!el) continue;
+    const pass = !!state.solved['fq' + i];
+    el.textContent = pass ? '已通过' : '待检验';
+    el.classList.toggle('pass', pass);
+  }
+}
+
+function updateFinalGate() {
+  const gate = $('#certGate');
+  const gateText = $('#certGateText');
+  const wrap = $('#certWrap');
+  if (!gate || !gateText || !wrap) return;
+
+  if (state.certified) {
+    gate.hidden = true;
+    wrap.hidden = false;
+  } else {
+    gate.hidden = false;
+    wrap.hidden = true;
+    const left = MODULES.filter((m) => !state.done[m]).length;
+    const fq = solvedCount('final');
+    if (left > 0) {
+      gateText.textContent = `完成全部 7 关后解锁 · 还差 ${left} 关（验收 ${fq}/3）。`;
+    } else if (fq < 3) {
+      gateText.textContent = `7 关已完成 · 还差 ${3 - fq} 条验收。`;
+    } else {
+      gateText.textContent = '全部条件已满足，点击下方「领取通关证书」。';
+    }
+  }
+}
+
+function renderCertificate() {
+  const wrap = $('#certWrap');
+  const date = $('#certDate');
+  const gate = $('#certGate');
+  if (!wrap || !date || !gate) return;
+
+  document.body.classList.toggle('certified', state.certified);
+  gate.hidden = state.certified;
+  wrap.hidden = !state.certified;
+
+  if (state.certified) {
+    if (!state.certDate) {
+      state.certDate = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+      save();
+    }
+    date.textContent = state.certDate;
+  }
+}
+
+function issueCertificate() {
+  if (!canIssueCertificate()) {
+    showToast('还有条件没满足');
+    return;
+  }
+  state.certified = true;
+  state.done.final = true;
+  save();
+  updateAll();
+  const wrap = $('#certWrap');
+  if (wrap) setTimeout(() => wrap.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  showToast('阶段 2 通关！');
+}
+
+function initCompleteButtons() {
+  $$('[data-complete]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.complete;
+      if (m === 'final') {
+        issueCertificate();
+        return;
+      }
+      if (!isModuleReady(m)) {
+        showToast(m === 'm7' ? '先把实战台 4/4 和两道检验都完成' : '先把两道检验都答对');
+        return;
+      }
+      state.done[m] = true;
+      save();
+      updateAll();
+      showToast(m === 'm7' ? '实战关完成，去验收吧' : '本关完成 ✓');
+    });
+  });
+}
+
+/* ---------------- 进度 UI ---------------- */
+
+function updateProgressUI() {
+  const doneCount = MODULES.filter((m) => state.done[m]).length + (state.certified ? 1 : 0);
+  const pct = Math.round(doneCount / 8 * 100);
+  $('#progressPct').textContent = pct + '%';
+  $('#progressFill').style.width = pct + '%';
+
+  const note = $('#progressNote');
+  if (state.certified) {
+    note.textContent = '阶段 2 已通关 · 可以向阶段 3 前进';
+  } else if (doneCount === 0) {
+    note.textContent = '还没开始，建议从关卡 01 走起';
+  } else if (allModulesDone()) {
+    note.textContent = '7 关完成 · 去验收领取证书';
+  } else {
+    const next = MODULES.find((m) => !state.done[m]);
+    note.textContent = `已完成 ${doneCount} / 8 项 · 下一关：${MODULE_NAMES[next]}`;
+  }
+}
+
+function updateRoadStates() {
+  const order = MODULES.concat(['final']);
+  const current = order.find((k) => {
+    const done = k === 'final' ? state.certified : !!state.done[k];
+    return !done;
+  });
+
+  order.forEach((k) => {
+    const el = document.querySelector(`.road-item[data-road="${k}"]`);
+    if (!el) return;
+    const done = k === 'final' ? state.certified : !!state.done[k];
+    const stateEl = el.querySelector('.road-state');
+    el.classList.toggle('done', done);
+    el.classList.toggle('current', !done && k === current);
+    if (stateEl) {
+      stateEl.textContent = done
+        ? (k === 'final' ? '已通关' : '已完成')
+        : (k === current ? (k === 'final' ? '待验收' : '进行中') : '未开始');
+    }
+  });
+
+  $$('.nav-item').forEach((a) => {
+    const k = a.dataset.nav;
+    const done = k === 'final' ? state.certified : !!state.done[k];
+    a.classList.toggle('done', done);
+  });
+}
+
+function updateAll() {
+  updateProgressUI();
+  updateRoadStates();
+  updateCompleteBars();
+  updateFinalGate();
+  updateAcceptStatuses();
+  renderCertificate();
+}
+
+/* ---------------- 关卡 01：固定数组 vs vector ---------------- */
+
+function initM1v() {
+  const range = $('#m1v-range');
+  if (!range) return;
+
+  const DATA = [3, 8, 1, 9, 4, 7, 2, 6, 5, 0, 11, 13, 10, 12];
+  const arrEl = $('#m1v-arr');
+  const vecEl = $('#m1v-vec');
+  const nEl = $('#m1v-n');
+  const arrStatus = $('#m1v-arr-status');
+  const vecStatus = $('#m1v-vec-status');
+  const extra = $('#m1v-arr-extra');
+  const summary = $('#m1v-summary');
+
+  function slot(value, cls, idx, label) {
+    return `<span class="vslot-wrap"><span class="vslot ${cls}">${value}</span><span class="vsl-idx">${label === undefined ? idx : label}</span></span>`;
+  }
+
+  function render() {
+    const n = Number(range.value);
+    nEl.textContent = n;
+
+    const arrTotal = Math.max(10, n);
+    let arrHtml = '';
+    for (let i = 0; i < arrTotal; i++) {
+      if (i < 10) {
+        arrHtml += slot(i < n ? DATA[i] : '·', i < n ? 'filled' : 'empty', i);
+      } else {
+        arrHtml += slot(DATA[i], 'overflow', i);
+      }
+    }
+    arrEl.innerHTML = arrHtml;
+
+    if (n > 10) {
+      extra.innerHTML = `a[10] – a[${n - 1}] 已经越界：这 ${n - 10} 个数没有合法位置。`;
+      extra.classList.add('show');
+      arrStatus.textContent = `越界 ${n - 10} 个 · 只装下 10 个`;
+      arrStatus.className = 'm1v-status bad';
+    } else {
+      extra.classList.remove('show');
+      extra.textContent = '';
+      arrStatus.textContent = n === 10 ? '刚好装满 10 个' : `装了 ${n} 个 · 空 ${10 - n} 格`;
+      arrStatus.className = 'm1v-status' + (n === 10 ? ' ok' : '');
+    }
+
+    if (n === 0) {
+      vecEl.innerHTML = '<span class="vslot vec-empty">空</span>';
+    } else {
+      let vecHtml = '';
+      for (let i = 0; i < n; i++) {
+        vecHtml += `<span class="vslot-wrap"><span class="vslot vec">${DATA[i]}</span><span class="vsl-idx">${i}</span></span>`;
+      }
+      vecEl.innerHTML = vecHtml;
+    }
+    vecStatus.textContent = `size = ${n}`;
+    vecStatus.className = 'm1v-status' + (n > 0 ? ' ok' : '');
+
+    if (n > 10) {
+      summary.innerHTML = `<span class="bad">数组只装得下前 10 个，多出的 ${n - 10} 个越界</span>；<span class="ok">vector 已经长到 ${n} 个，全部装下</span>。`;
+    } else if (n === 0) {
+      summary.innerHTML = '<b>空数组和空 vector 都合法。</b> 但数组的长度已经写死为 10；vector 可以一直保持 0，等数据来了再长。';
+    } else if (n === 10) {
+      summary.innerHTML = '这次刚好装满：<b>数组 10 格全用上</b>，vector 的 size 也是 10。再多一个，数组就不行了。';
+    } else {
+      summary.innerHTML = `数组还有 <b>${10 - n}</b> 个位置空着；vector 的 size 正好是 <b>${n}</b>，不多占一格。`;
+    }
+  }
+
+  range.addEventListener('input', render);
+  render();
+}
+
+/* ---------------- 关卡 02：push_back 抽屉 ---------------- */
+
+function initM2v() {
+  const push = $('#m2v-push');
+  if (!push) return;
+
+  const input = $('#m2v-val');
+  const clear = $('#m2v-clear');
+  const rail = $('#m2v-rail');
+  const sizeEl = $('#m2v-size');
+  const log = $('#m2v-log');
+  let arr = [];
+  let fresh = true;
+
+  function logLine(html) {
+    if (fresh) {
+      log.innerHTML = '';
+      fresh = false;
+    }
+    const d = document.createElement('div');
+    d.className = 'log-line';
+    d.innerHTML = html;
+    log.prepend(d);
+    while (log.children.length > 4) log.lastElementChild.remove();
+  }
+
+  function render(newIndex = -1) {
+    if (!arr.length) {
+      rail.innerHTML = '<span class="vec-empty">空 vector · size = 0</span>';
+      sizeEl.textContent = '0';
+      return;
+    }
+    rail.innerHTML = arr.map((v, i) =>
+      `<span class="vec-chip${i === newIndex ? ' new' : ''}">${v}</span>`
+    ).join('');
+    sizeEl.textContent = arr.length;
+    rail.scrollLeft = rail.scrollWidth;
+  }
+
+  function add() {
+    let v = parseInt(input.value, 10);
+    if (isNaN(v)) v = 0;
+    v = Math.max(-99, Math.min(99, v));
+    input.value = v;
+    arr.push(v);
+    render(arr.length - 1);
+    const preview = arr.slice(-4).join(', ');
+    logLine(`v.push_back(${v}) → v = {${preview}${arr.length > 4 ? ', …' : ''}}，size = ${arr.length}`);
+  }
+
+  push.addEventListener('click', add);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') add();
+  });
+
+  clear.addEventListener('click', () => {
+    arr = [];
+    fresh = false;
+    render();
+    log.innerHTML = '<div class="log-line">已清空：v 回到空 vector，size = 0。</div>';
+    input.value = 7;
+  });
+
+  render();
+}
+
+/* ---------------- 关卡 03：索引探测器 ---------------- */
+
+function initM3v() {
+  const rail = $('#m3v-rail');
+  if (!rail) return;
+
+  const DATA = [12, 5, 8, 20, 3];
+  const exprs = $('#m3v-exprs');
+  const exprEl = $('#m3v-expr');
+  const valEl = $('#m3v-val');
+  const noteEl = $('#m3v-note');
+  let kind = 'idx';
+  let index = 0;
+
+  function currentIndex() {
+    return kind === 'last' ? DATA.length - 1 : index;
+  }
+
+  function renderRail() {
+    const active = kind === 'oob' ? -1 : currentIndex();
+    let html = DATA.map((v, i) => {
+      const cls = 'idx-chip' + (kind === 'oob' ? ' dimmed' : '') + (i === active ? ' active' : '');
+      return `<button class="${cls}" type="button" data-i="${i}" aria-label="v[${i}] = ${v}"><span class="idx-val">${v}</span><span class="idx-i">v[${i}]</span></button>`;
+    }).join('');
+
+    if (kind === 'oob') {
+      html += '<button class="idx-chip oob" type="button" aria-label="越界示例"><span class="idx-val">?</span><span class="idx-i">v[5]</span></button>';
+    }
+    rail.innerHTML = html;
+
+    rail.querySelectorAll('.idx-chip[data-i]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        kind = 'idx';
+        index = Number(chip.dataset.i);
+        renderAll();
+      });
+    });
+  }
+
+  function renderExprs() {
+    let html = '';
+    for (let i = 0; i < DATA.length; i++) {
+      html += `<button class="idx-expr${kind === 'idx' && index === i ? ' active' : ''}" type="button" data-kind="idx" data-i="${i}">v[${i}]</button>`;
+    }
+    html += `<button class="idx-expr${kind === 'last' ? ' active' : ''}" type="button" data-kind="last">v[v.size()-1]</button>`;
+    html += `<button class="idx-expr danger${kind === 'oob' ? ' active' : ''}" type="button" data-kind="oob">v[v.size()]</button>`;
+    exprs.innerHTML = html;
+
+    exprs.querySelectorAll('.idx-expr').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        kind = btn.dataset.kind;
+        if (kind === 'idx') index = Number(btn.dataset.i);
+        renderAll();
+      });
+    });
+  }
+
+  function renderReadout() {
+    if (kind === 'oob') {
+      exprEl.textContent = 'v[v.size()]';
+      valEl.textContent = '越界';
+      valEl.classList.add('bad');
+      noteEl.textContent = '合法下标是 0–4；v[5] 没有这个元素。C++ 默认不检查，属于未定义行为。';
+      return;
+    }
+
+    const i = currentIndex();
+    exprEl.textContent = kind === 'last' ? 'v[v.size()-1]' : `v[${i}]`;
+    valEl.textContent = DATA[i];
+    valEl.classList.remove('bad');
+    noteEl.textContent = kind === 'last'
+      ? 'size - 1 = 4，正好是最后一个元素；不要写成 v[size]。'
+      : (i === 4
+        ? '下标 4 是最后一个元素；用 v[v.size()-1] 也能取到它。'
+        : `下标 ${i} 是第 ${i + 1} 个元素；合法范围是 0–4。`);
+  }
+
+  function renderAll() {
+    renderRail();
+    renderExprs();
+    renderReadout();
+  }
+
+  renderAll();
+}
+
+/* ---------------- 关卡 04：三种范围 for ---------------- */
+
+function initM4v() {
+  const tabs = $$('.loop-tab');
+  if (!tabs.length) return;
+
+  const BASE = [2, 4, 6];
+  const vecEl = $('#m4v-vec');
+  const codeEl = $('#m4v-code');
+  const descEl = $('#m4v-desc');
+  const outEl = $('#m4v-out');
+  const log = $('#m4v-log');
+  const runBtn = $('#m4v-run');
+  const sumBtn = $('#m4v-sum');
+  const resetBtn = $('#m4v-reset');
+
+  const META = {
+    copy: {
+      code: 'for (auto x : v)',
+      desc: '每个元素复印一份给 x。改 x 不会影响 v。'
+    },
+    ref: {
+      code: 'for (auto& x : v)',
+      desc: 'x 是元素的另一个名字。改 x，就是在改 v 里的元素。'
+    },
+    const: {
+      code: 'for (const auto& x : v)',
+      desc: '不复制，直接绑定；const 让 x 只读，写 x 会编译失败。'
+    }
+  };
+
+  let mode = 'copy';
+  let vec = BASE.slice();
+
+  function renderVec(changed = false) {
+    vecEl.innerHTML = vec.map((v) =>
+      `<span class="loop-chip${changed ? ' changed' : ''}">${v}</span>`
+    ).join('');
+  }
+
+  function renderOut(html) {
+    outEl.innerHTML = html;
+  }
+
+  function setMode(next) {
+    mode = next;
+    tabs.forEach((t) => t.classList.toggle('active', t.dataset.mode === next));
+    codeEl.textContent = META[next].code;
+    descEl.textContent = META[next].desc;
+    vec = BASE.slice();
+    renderVec();
+    renderOut(`v = {${vec.join(', ')}}`);
+    log.innerHTML = `<div class="log-line">已切换到 <b>${esc(META[next].code)}</b>。先猜结果，再执行。</div>`;
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => setMode(tab.dataset.mode));
+  });
+
+  runBtn.addEventListener('click', () => {
+    if (mode === 'copy') {
+      const copies = vec.map((x) => x * 2);
+      renderVec();
+      renderOut(`v = {${vec.join(', ')}}<br><span class="ok">← 原件没变</span><br>x 依次是 ${copies.join(', ')}，改完就丢。`);
+      log.innerHTML = '<div class="log-line"><b>auto x</b>：每个 x 是副本，修改副本不会动 vector。</div>';
+    } else if (mode === 'ref') {
+      vec = vec.map((x) => x * 2);
+      renderVec(true);
+      renderOut(`v = {${vec.join(', ')}}<br><span class="ok">← 原件被修改了</span><br>每个 x 都绑在元素本身。`);
+      log.innerHTML = '<div class="log-line"><b>auto&amp; x</b>：x 是引用，改 x 就是改 v 里的元素。</div>';
+    } else {
+      renderVec();
+      vecEl.querySelectorAll('.loop-chip').forEach((c) => c.classList.add('shake'));
+      renderOut(`<span class="bad">x *= 2 编译错误：x 是只读的 const 引用</span><br>v = {${vec.join(', ')}} 不受影响。`);
+      log.innerHTML = '<div class="log-line"><b>const auto&amp; x</b>：能读，不能写；写 x 会在编译阶段被拦下。</div>';
+    }
+  });
+
+  sumBtn.addEventListener('click', () => {
+    const sum = vec.reduce((a, b) => a + b, 0);
+    renderOut(`v = {${vec.join(', ')}}<br><span class="rust">sum = ${sum}</span><br><span class="ok">← 只读求和，v 没变</span>`);
+    log.innerHTML = `<div class="log-line">用当前循环求和：sum = ${sum}。无论哪种模式都能读，只是修不修改元素的区别。</div>`;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    vec = BASE.slice();
+    renderVec();
+    renderOut(`v = {${vec.join(', ')}}`);
+    log.innerHTML = '<div class="log-line">已重置为 {2, 4, 6}。</div>';
+  });
+
+  setMode('copy');
+}
+
+/* ---------------- 关卡 05：sort 排序台 ---------------- */
+
+function initM5v() {
+  const barsEl = $('#m5v-bars');
+  if (!barsEl) return;
+
+  const stage = $('#m5v-stage');
+  const arrEl = $('#m5v-arr');
+  const stateEl = $('#m5v-state');
+  const sortBtn = $('#m5v-sort');
+  const resetBtn = $('#m5v-reset');
+  const log = $('#m5v-log');
+  const chips = $$('#view-m5 .dataset .chip');
+
+  const SETS = {
+    mixed: [5, 1, 4, 2, 8, 3],
+    dup: [7, 3, 7, 1, 9, 3],
+    sorted: [1, 2, 3, 4, 5, 6]
+  };
+
+  let current = 'mixed';
+  let data = [];
+  let uid = 0;
+  let isSorted = false;
+
+  function make(set) {
+    current = set;
+    data = SETS[set].map((v) => ({ id: ++uid, val: v }));
+    isSorted = set === 'sorted';
+  }
+
+  function arrText() {
+    return '{' + data.map((d) => d.val).join(', ') + '}';
+  }
+
+  function paintState() {
+    arrEl.textContent = arrText();
+    stateEl.textContent = isSorted ? '已升序' : '未排序';
+    stateEl.classList.toggle('sorted', isSorted);
+    stage.classList.toggle('done', isSorted);
+  }
+
+  function render() {
+    barsEl.innerHTML = data.map((d) =>
+      `<div class="sort-bar" data-id="${d.id}" style="height:${24 + d.val * 18}px"><span>${d.val}</span></div>`
+    ).join('');
+    paintState();
+  }
+
+  function sortNow() {
+    if (isSorted) {
+      log.innerHTML = '<div class="log-line">当前已经是升序；再执行一次 sort，结果不变。</div>';
+      paintState();
+      return;
+    }
+
+    const before = new Map();
+    barsEl.querySelectorAll('.sort-bar').forEach((n) => {
+      before.set(n.dataset.id, n.getBoundingClientRect());
+    });
+
+    data.sort((a, b) => a.val - b.val);
+    render();
+
+    const after = barsEl.querySelectorAll('.sort-bar');
+    after.forEach((n) => {
+      const old = before.get(n.dataset.id);
+      const now = n.getBoundingClientRect();
+      const dx = old ? old.left - now.left : 0;
+      if (dx) {
+        n.style.transition = 'none';
+        n.style.transform = `translateX(${dx}px)`;
+      }
+    });
+    void barsEl.offsetWidth;
+
+    isSorted = true;
+    paintState();
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        after.forEach((n) => {
+          n.style.transition = '';
+          n.style.transform = '';
+        });
+      });
+    });
+
+    log.innerHTML = `<div class="log-line">std::sort(v.begin(), v.end()) → v = ${arrText()}；size 仍然是 ${data.length}。</div>`;
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.toggle('active', c === chip));
+      make(chip.dataset.set);
+      render();
+      log.innerHTML = `<div class="log-line">切换到「${chip.textContent}」：v = ${arrText()}${isSorted ? '（本来就是升序）' : ''}。</div>`;
+    });
+  });
+
+  sortBtn.addEventListener('click', sortNow);
+
+  resetBtn.addEventListener('click', () => {
+    make(current);
+    render();
+    log.innerHTML = `<div class="log-line">已还原：v = ${arrText()}。</div>`;
+  });
+
+  make('mixed');
+  render();
+}
+
+/* ---------------- 关卡 06：轮廓拆解器 ---------------- */
+
+function initM6v() {
+  const svg = $('#m6v-svg');
+  if (!svg) return;
+
+  const CONTOURS = [
+    { color: '#AF5129', points: [[70, 190], [125, 70], [180, 190]], closed: true },
+    { color: '#5C7160', points: [[280, 180], [305, 90], [385, 65], [445, 140], [400, 220], [320, 210]], closed: true },
+    { color: '#B98B47', points: [[60, 270], [140, 250], [220, 275], [300, 250], [380, 275], [460, 255]], closed: false }
+  ];
+  const LABELS = [[30, 205], [292, 50], [30, 300]];
+
+  const list = $('#m6v-list');
+  const innerLabel = $('#m6v-inner-label');
+  const innerSize = $('#m6v-inner-size');
+  const eq = $('#m6v-eq');
+  const val = $('#m6v-val');
+  const note = $('#m6v-note');
+
+  let ci = 1;
+  let pi = 2;
+
+  function pathD(c) {
+    return c.points.map((p, i) => (i ? 'L' : 'M') + p[0] + ' ' + p[1]).join(' ') + (c.closed ? ' Z' : '');
+  }
+
+  function render() {
+    let grid = '';
+    for (let x = 40; x < 560; x += 40) {
+      grid += `<line x1="${x}" y1="0" x2="${x}" y2="320"/>`;
+    }
+    for (let y = 40; y < 320; y += 40) {
+      grid += `<line x1="0" y1="${y}" x2="560" y2="${y}"/>`;
+    }
+
+    let html = `<g stroke="#E7DECE" stroke-width="1" stroke-dasharray="2 6">${grid}</g>`;
+    html += '<text x="10" y="314" class="contour-idx">(0,0)</text>';
+    html += '<text x="516" y="314" class="contour-idx">x →</text>';
+    html += '<text x="12" y="24" class="contour-idx">↑ y</text>';
+
+    CONTOURS.forEach((c, i) => {
+      html += `<path class="contour-path${i === ci ? ' active' : ''}" data-ci="${i}" d="${pathD(c)}" stroke="${c.color}"/>`;
+      html += `<text x="${LABELS[i][0]}" y="${LABELS[i][1]}" class="contour-idx" style="font-size:9px">contour ${i}</text>`;
+    });
+
+    CONTOURS.forEach((c, i) => {
+      c.points.forEach((p, j) => {
+        const active = i === ci && j === pi;
+        html += `<circle class="contour-dot${active ? ' active' : ''}" data-ci="${i}" data-pi="${j}" cx="${p[0]}" cy="${p[1]}" r="${active ? 5.6 : 4.2}" stroke="${c.color}"/>`;
+        if (i === ci) {
+          html += `<text x="${p[0] + 8}" y="${p[1] - 7}" class="contour-idx${active ? ' active' : ''}">${j}</text>`;
+        }
+      });
+    });
+
+    svg.innerHTML = html;
+
+    svg.querySelectorAll('.contour-path').forEach((path) => {
+      path.addEventListener('click', () => {
+        ci = Number(path.dataset.ci);
+        pi = Math.min(pi, CONTOURS[ci].points.length - 1);
+        render();
+      });
+    });
+    svg.querySelectorAll('.contour-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        ci = Number(dot.dataset.ci);
+        pi = Number(dot.dataset.pi);
+        render();
+      });
+    });
+
+    list.innerHTML = CONTOURS.map((c, i) =>
+      `<button class="contour-item${i === ci ? ' active' : ''}" type="button" data-ci="${i}"><span class="contour-swatch" style="background:${c.color}"></span><span class="contour-name">contours[${i}]</span><span class="contour-count">${c.points.length} 点</span></button>`
+    ).join('');
+
+    list.querySelectorAll('.contour-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ci = Number(btn.dataset.ci);
+        pi = Math.min(pi, CONTOURS[ci].points.length - 1);
+        render();
+      });
+    });
+
+    const p = CONTOURS[ci].points[pi];
+    innerLabel.textContent = `contours[${ci}].size()`;
+    innerSize.textContent = CONTOURS[ci].points.length;
+    eq.textContent = `contours[${ci}][${pi}]`;
+    val.textContent = `(${p[0]}, ${p[1]})`;
+    note.textContent = `外层第 ${ci + 1} 条轮廓，内层第 ${pi + 1} 个点。`;
+  }
+
+  render();
+}
+
+/* ---------------- 关卡 07：实战编译模拟 ---------------- */
+
+function initM7v() {
+  const builder = $('#m7-builder');
+  if (!builder) return;
+
+  const selects = $$('[data-build]', builder);
+  const streamEl = $('#m7-stream');
+  const consoleEl = $('#m7-console');
+  const hintsEl = $('#m7-hints');
+  const scoreEl = $('#m7-score');
+  const runBtn = $('#m7-run');
+  const resetBtn = $('#m7-reset');
+  const chips = $$('#view-m7 .dataset .chip');
+
+  const SETS = {
+    mixed: [4, 1, 7, 3, -1],
+    neg: [-8, -3, -12, -1],
+    tie: [1, 2, 3, -1],
+    single: [7, -1],
+    trail: [3, 9, -1, 100, 200]
+  };
+
+  let currentSet = 'mixed';
+
+  function tokens() {
+    return SETS[currentSet];
+  }
+
+  function choices() {
+    const c = {};
+    selects.forEach((s) => { c[s.dataset.build] = s.value; });
+    return c;
+  }
+
+  function allFilled() {
+    return selects.every((s) => !!s.value);
+  }
+
+  function missingCount() {
+    return selects.filter((s) => !s.value).length;
+  }
+
+  function expectedFor() {
+    const vals = [];
+    for (const t of tokens()) {
+      if (t === -1) break;
+      vals.push(t);
+    }
+    const sorted = vals.slice().sort((a, b) => a - b);
+    const sum = vals.reduce((s, v) => s + v, 0);
+    const avg = vals.length ? sum / vals.length : 0;
+    return { vals, sorted, avg, greater: sorted.filter((x) => x > avg) };
+  }
+
+  function equals(a, b) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+
+  function fmtNum(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(2);
+  }
+
+  function compileError(c) {
+    if (c.vecType === 'vector<int>') return 'vector<vector<int>> 不能直接 push_back 一个 int；模板里的类型套错了。';
+    if (c.vecType === 'string') return 'vector<string> 不能 push_back 一个 int；x 是整数。';
+    if (c.append === 'push_front') return 'vector 没有 push_front；这是 deque / list 的成员。';
+    if (c.append === 'pop_back') return 'pop_back 用来删除尾部，而且不接受参数；不能拿来加入元素。';
+    if (c.count !== 'size') return `vector 没有 ${c.count}() 这个成员；元素个数用 size()。`;
+    if (c.begin !== 'begin') return `vector 没有 ${c.begin}()；起始位置用 begin()。`;
+    if (c.end !== 'end') return `vector 没有 ${c.end}()；结束位置用 end()。`;
+    if (c.avgLoop.startsWith('int i')) return '这个循环头里没有 x，sum += x 会找不到变量；而且 i <= v.size() 会多走一步越界。';
+    return null;
+  }
+
+  function setPassed(passed) {
+    const was = state.buildPassed;
+    state.buildPassed = passed;
+    save();
+    updateAll();
+    if (passed && !was) showToast('实战台 4/4 通过');
+  }
+
+  function clearResult(message) {
+    scoreEl.textContent = '0 / 4';
+    scoreEl.classList.remove('pass');
+    consoleEl.innerHTML = `<div class="c-line dim">${esc(message)}</div>`;
+    hintsEl.innerHTML = '';
+    if (state.buildPassed) setPassed(false);
+  }
+
+  function renderCompileError(msg) {
+    scoreEl.textContent = '0 / 4';
+    scoreEl.classList.remove('pass');
+    consoleEl.innerHTML = `<div class="c-line" style="justify-content:flex-start"><span class="bad">编译失败：</span><span>${esc(msg)}</span></div>`;
+    hintsEl.innerHTML = `<p>先把这一处改对，再运行。</p><p>其他空选对也没用：编译阶段就会停下。</p>`;
+    setPassed(false);
+  }
+
+  function simulate(c) {
+    const stop = Number(c.sentinel);
+    const vals = [];
+    for (const t of tokens()) {
+      if (t === stop) break;
+      vals.push(t);
+    }
+    const sorted = vals.slice().sort((a, b) => a - b);
+    const sum = vals.reduce((s, v) => s + v, 0);
+    const avg = vals.length ? sum / vals.length : 0;
+    let greater;
+    if (c.cmp === '>') greater = sorted.filter((x) => x > avg);
+    else if (c.cmp === '>=') greater = sorted.filter((x) => x >= avg);
+    else greater = sorted.filter((x) => x < avg);
+    return { vals, sorted, avg, greater };
+  }
+
+  function renderResult(c, r) {
+    const exp = expectedFor();
+    const okCount = r.vals.length === exp.vals.length;
+    const okSorted = equals(r.sorted, exp.sorted);
+    const okGreater = equals(r.greater, exp.greater);
+    const okSentinel = !r.vals.includes(-1);
+
+    const row = (label, value, ok, extra) => {
+      const status = ok === null ? '' : ` <span class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</span>`;
+      return `<div class="c-line"><span>${label}${extra ? ` <span class="dim">(${extra})</span>` : ''}</span><span><span class="cv">${value}</span>${status}</span></div>`;
+    };
+
+    consoleEl.innerHTML =
+      `<div class="c-line dim" style="justify-content:flex-start">输入：${tokens().join(' ')}</div>` +
+      row('总数', String(r.vals.length), okCount, `期望 ${exp.vals.length}`) +
+      row('升序', r.sorted.length ? r.sorted.join(' ') : '（空）', okSorted) +
+      row('平均', fmtNum(r.avg), null, '不计分') +
+      row('大于平均', r.greater.length ? r.greater.join(' ') : '（无）', okGreater) +
+      row('终止符', okSentinel ? '-1 未入库' : '-1 被存入了', okSentinel);
+
+    const score = [okCount, okSorted, okGreater, okSentinel].filter(Boolean).length;
+    scoreEl.textContent = `${score} / 4`;
+    scoreEl.classList.toggle('pass', score === 4);
+
+    const hints = [];
+    if (!okSentinel) {
+      hints.push('终止符没选对：-1 被当成数据收进去了。数量未知时，循环必须停在 -1。');
+      hints.push('先改终止符；其他几项也会因为多收了 -1 而一起错。');
+    } else {
+      if (!okCount) hints.push('总数不对：v.size() 才是实际收进来的个数；确认循环在 -1 处停下。');
+      if (!okSorted) hints.push('升序不对：sort 的范围要用 v.begin() 到 v.end()。');
+      if (!okGreater) {
+        if (c.cmp === '<') hints.push('比较方向反了：题目要的是「大于平均值」。');
+        else if (c.cmp === '>=' && currentSet === 'tie') hints.push(`等于平均值的 ${fmtNum(exp.avg)} 不该被选中；严格大于才能排除它。`);
+        else hints.push('大于平均的结果不对：确认平均值用 double 计算，比较符号是严格大于。');
+      }
+    }
+    if (c.avgLoop === 'auto x : v') hints.push('结果虽然对，但 auto x 会在每一轮复制元素；只读遍历优先 const auto& x : v。');
+    if (score === 4) hints.push('4/4：未知数量、排序、筛选、终止符都处理正确。');
+    if (!hints.length) hints.push('按提示逐个修正，再运行一次。');
+    hintsEl.innerHTML = hints.map((h, i) => `<p class="${score === 4 && i === hints.length - 1 ? 'good' : ''}">${h}</p>`).join('');
+
+    setPassed(score === 4);
+  }
+
+  function run(announce) {
+    if (!allFilled()) {
+      clearResult(`还有 ${missingCount()} 个空没选；选满后会自动运行。`);
+      return;
+    }
+    const c = choices();
+    const err = compileError(c);
+    if (err) {
+      renderCompileError(err);
+      return;
+    }
+    renderResult(c, simulate(c));
+  }
+
+  selects.forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const key = sel.dataset.build;
+      sel.classList.toggle('filled', !!sel.value);
+      if (sel.value) state.build[key] = sel.value;
+      else delete state.build[key];
+      save();
+      if (allFilled()) run(false);
+      else clearResult(`还有 ${missingCount()} 个空没选；选满后会自动运行。`);
+    });
+  });
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.toggle('active', c === chip));
+      currentSet = chip.dataset.set;
+      streamEl.textContent = tokens().join(' ');
+      if (allFilled()) run(false);
+      else clearResult('数据已经切换；选满 8 个空后会自动运行。');
+    });
+  });
+
+  runBtn.addEventListener('click', () => {
+    if (!allFilled()) {
+      clearResult(`还有 ${missingCount()} 个空没选，不能运行。`);
+      showToast(`还差 ${missingCount()} 个空`);
+      return;
+    }
+    run(true);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    selects.forEach((s) => {
+      s.value = '';
+      s.classList.remove('filled');
+    });
+    state.build = {};
+    save();
+    clearResult('填空已清空；按顺序重新选 8 个。');
+    showToast('已清空填空');
+  });
+
+  // 恢复上次的填空
+  selects.forEach((s) => {
+    const v = state.build[s.dataset.build] || '';
+    s.value = v;
+    s.classList.toggle('filled', !!v);
+  });
+  streamEl.textContent = tokens().join(' ');
+
+  if (!allFilled()) {
+    if (state.buildPassed) setPassed(false);
+    clearResult('等待填空：8 个空全部选好后会自动运行。');
+  } else {
+    run(false);
+  }
+}
+
+/* ---------------- 初始化 ---------------- */
+
+function initNav() {
+  $('#menuToggle').addEventListener('click', () => {
+    const open = $('#sidebar').classList.toggle('open');
+    $('#scrim').classList.toggle('show', open);
+    const btn = $('#menuToggle');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? '关闭关卡目录' : '打开关卡目录');
+    btn.textContent = open ? '×' : '☰';
+  });
+  $('#scrim').addEventListener('click', closeMenu);
+
+  window.addEventListener('hashchange', route);
+
+  $('#resetProgress').addEventListener('click', () => {
+    const yes = window.confirm('清空阶段 2 的全部进度？答对的检验、完成的关卡和证书都会被移除。');
+    if (!yes) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    state = defaultState();
+    location.hash = '#/home';
+    location.reload();
+  });
+
+  const print = $('#printCert');
+  if (print) print.addEventListener('click', () => window.print());
+}
+
+function init() {
+  renderCodes();
+  initQuizzes();
+  initM1v();
+  initM2v();
+  initM3v();
+  initM4v();
+  initM5v();
+  initM6v();
+  initM7v();
+  initCompleteButtons();
+  initNav();
+  updateAll();
+  route();
+}
+
+init();
+
+</script>
+
+<style id="rm-course-back-style">
+.rm-course-back{
+  position:fixed;right:18px;bottom:18px;z-index:70;box-sizing:border-box;
+  display:inline-flex;align-items:center;gap:7px;padding:9px 14px;
+  border:1px solid #D9CDB6;border-radius:999px;
+  background:rgba(250,246,236,.94);color:#1E2A3A;
+  font:12px/1 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  text-decoration:none;letter-spacing:.01em;
+  box-shadow:0 10px 24px -16px rgba(30,42,58,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.rm-course-back:hover{background:#1E2A3A;color:#F7F1E3;border-color:#1E2A3A}
+.rm-course-back b{font-weight:400;font-family:Consolas,"Courier New",monospace}
+.rm-course-back span{white-space:nowrap}
+@media (max-width:680px){.rm-course-back{right:12px;bottom:12px;padding:8px 12px;font-size:11px}}
+@media print{.rm-course-back{display:none!important}}
+</style>
+<a class="rm-course-back" href="../index.html" rel="home" title="返回《RM 算法组入门教程》首页"><b>←</b><span>课程首页</span></a>
+</body>
+</html>
